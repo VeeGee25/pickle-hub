@@ -1,0 +1,25 @@
+{
+  "name": "pickle-hub",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "mobile": "pnpm --filter @picklehub/mobile start",
+    "admin": "pnpm --filter @picklehub/admin dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript > packages/shared/src/database.types.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "supabase": "^3.5.0"
+  }
+}

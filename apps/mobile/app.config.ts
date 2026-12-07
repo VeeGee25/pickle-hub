@@ -1,0 +1,57 @@
+import type { ExpoConfig, ConfigContext } from 'expo/config';
+
+/**
+ * Dynamic Expo config. Secrets are never read here — only public identifiers.
+ * EAS_PROJECT_ID is set after `eas init` (see docs/eas-build.md).
+ */
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'Pickle Hub',
+  slug: 'pickle-hub',
+  scheme: 'picklehub',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'automatic',
+  ios: {
+    bundleIdentifier: 'ph.picklehub.app',
+    supportsTablet: false,
+    infoPlist: {
+      NSCameraUsageDescription: 'Pickle Hub uses your camera so you can photograph gear you want to sell.',
+      NSPhotoLibraryUsageDescription:
+        'Pickle Hub accesses your photos so you can add pictures to your listings and messages.',
+    },
+  },
+  android: {
+    package: 'ph.picklehub.app',
+    adaptiveIcon: {
+      backgroundColor: '#12372A',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  plugins: [
+    'expo-router',
+    'expo-status-bar',
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 180,
+        resizeMode: 'contain',
+        backgroundColor: '#12372A',
+        dark: { image: './assets/splash-icon.png', backgroundColor: '#0B1F17' },
+      },
+    ],
+    'expo-font',
+    'expo-secure-store',
+    'expo-image',
+    'expo-web-browser',
+  ],
+  experiments: { typedRoutes: true },
+  extra: {
+    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+  },
+});

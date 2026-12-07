@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+/* Pickle Hub brand tokens (mirror apps/mobile/src/theme/tokens.ts). */
+@theme {
+  --color-background: #f8f9f5;
+  --color-surface: #ffffff;
+  --color-foreground: #172019;
+  --color-muted: #56615a;
+  --color-border: #dde2d8;
+  --color-primary: #12372a;
+  --color-accent: #c9f253;
+  --color-danger: #b42318;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}

@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/node_modules
+**/.expo
+**/.next
+packages/shared/src/database.types.ts
+supabase/
+apps/admin/next-env.d.ts
+apps/mobile/expo-env.d.ts

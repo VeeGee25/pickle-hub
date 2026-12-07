@@ -1,0 +1,14 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Expo / React Native tooling expects a flat node_modules layout.
+nodeLinker: hoisted
+
+# Install-script policy. @parcel/watcher ships prebuilt binaries per platform,
+# so its fallback native build is not needed.
+allowBuilds:
+  '@parcel/watcher': false
+  # Next.js: sharp and unrs-resolver ship prebuilt platform binaries.
+  sharp: false
+  unrs-resolver: false

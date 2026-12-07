@@ -1,0 +1,31 @@
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+out/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment — never commit real secrets
+.env
+.env.*
+!.env.example
+
+# Expo / native
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
