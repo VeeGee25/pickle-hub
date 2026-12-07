@@ -91,7 +91,7 @@ export async function fetchListing(id: string): Promise<ListingDetail | null> {
        location:locations(id, name, province),
        category:categories(id, name, slug),
        brand:brands(id, name),
-       seller:profiles(id, username, display_name, avatar_path, rating_avg, rating_count, created_at)`,
+       seller:profiles!listings_seller_id_fkey(id, username, display_name, avatar_path, rating_avg, rating_count, created_at)`,
     )
     .eq('id', id)
     .maybeSingle();
@@ -160,4 +160,18 @@ export async function deleteDraft(listing: Pick<ListingDetail, 'id' | 'images'>)
   if (error) throw error;
   const paths = listing.images.map((i) => i.storage_path);
   if (paths.length) await supabase.storage.from('listing-images').remove(paths);
+}
+
+/** A seller's public listings (active first, then reserved and sold) for their profile page. */
+export async function fetchUserListings(userId: string): Promise<ListingCard[]> {
+  const { data, error } = await supabase
+    .from('listing_cards')
+    .select(CARD_COLUMNS)
+    .eq('seller_id', userId)
+    .in('status', ['active', 'reserved', 'sold'])
+    .order('status', { ascending: true })
+    .order('published_at', { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data as ListingCard[];
 }

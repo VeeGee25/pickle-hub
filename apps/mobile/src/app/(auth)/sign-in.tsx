@@ -21,9 +21,9 @@ export default function SignInScreen() {
     setFormError(null);
     try {
       await signIn(values);
-      // The auth guard swaps the stack; return the user to what they were doing.
+      // The auth guard removes the sign-in screens, which returns the user to the screen they
+      // came from; an explicit redirect target (from a deep link) takes precedence.
       if (redirect && redirect.startsWith('/')) router.replace(redirect as never);
-      else if (router.canDismiss()) router.dismissAll();
     } catch (error) {
       const code = (error as { code?: string }).code;
       if (code === 'email_not_confirmed') {

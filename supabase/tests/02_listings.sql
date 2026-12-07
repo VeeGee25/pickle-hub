@@ -12,6 +12,8 @@ $$;
 create function pg_temp.as_postgres() returns void language sql as $$
   select set_config('role', 'postgres', true), set_config('request.jwt.claims', '', true);
 $$;
+-- Functions get no default EXECUTE (see the Phase 4 migration), so grant the test helpers.
+grant execute on all functions in schema pg_temp to public;
 
 \set seller_id '\'00000000-0000-4000-8000-000000000002\''
 \set buyer_id '\'00000000-0000-4000-8000-000000000003\''

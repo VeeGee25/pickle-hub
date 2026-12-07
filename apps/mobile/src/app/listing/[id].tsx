@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Alert, Pressable, Share, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { CONDITION_LABELS, DELIVERY_OPTION_LABELS, formatPHP, formatRelativeTime } from '@picklehub/shared';
 import { Avatar, Button, Card, EmptyState, ErrorState, Icon, Screen, Skeleton, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useRequireAuth } from '@/features/auth/useRequireAuth';
 import { FavoriteButton } from '@/features/favorites/FavoriteButton';
 import { ImageGallery } from '@/features/listings/components/ImageGallery';
 import { ConditionBadge, StatusBadge } from '@/features/listings/components/ListingBadges';
@@ -17,8 +19,13 @@ import {
   useSimilar,
 } from '@/features/listings/hooks';
 import type { ListingDetail, ListingStatus } from '@/features/listings/types';
+import { useOpenChat } from '@/features/messaging/hooks';
+import { ReportSheet } from '@/features/moderation/components/ReportSheet';
+import { OfferSheet } from '@/features/offers/components/OfferSheet';
+import { useMakeOffer, usePendingOfferCount } from '@/features/offers/hooks';
 import { useStartSelling } from '@/features/sell/useStartSelling';
 import { toUserMessage } from '@/lib/errors';
+import { ratingSummary } from '@/features/reviews/components/StarRating';
 import { avatarUrl } from '@/lib/storage';
 
 function OwnerActions({ listing }: { listing: ListingDetail }) {
@@ -27,6 +34,7 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
   const publish = usePublishListing();
   const deleteDraft = useDeleteDraft();
   const busy = setStatus.isPending || publish.isPending || deleteDraft.isPending;
+  const pendingOffers = usePendingOfferCount(listing.id, listing.status === 'active');
 
   const change = (status: ListingStatus, title: string, message: string) =>
     Alert.alert(title, message, [
@@ -48,6 +56,19 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
         <Text variant="heading">Manage listing</Text>
         <StatusBadge status={s} />
       </View>
+      {pendingOffers.data ? (
+        <Button
+          title={`${pendingOffers.data} pending offer${pendingOffers.data === 1 ? '' : 's'}`}
+          icon="pricetags-outline"
+          variant="accent"
+          onPress={() => router.push({ pathname: '/offers', params: { side: 'seller' } })}
+        />
+      ) : null}
+      {s === 'reserved' ? (
+        <Text variant="caption" tone="muted">
+          If this was reserved through an accepted offer, manage it from My deals.
+        </Text>
+      ) : null}
       {s === 'removed' ? (
         <Text tone="muted">
           This listing was removed by an administrator{listing.removed_reason ? `: ${listing.removed_reason}` : '.'}
@@ -143,6 +164,58 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
   );
 }
 
+function BuyerActions({ listing }: { listing: ListingDetail }) {
+  const { open, isPending: opening } = useOpenChat();
+  const requireAuth = useRequireAuth();
+  const makeOffer = useMakeOffer();
+  const [offerOpen, setOfferOpen] = useState(false);
+  const available = listing.status === 'active';
+
+  if (!['active', 'reserved'].includes(listing.status)) return null;
+  return (
+    <View className="gap-2">
+      {listing.status === 'reserved' ? (
+        <Text variant="caption" tone="muted">
+          This item is reserved for another buyer. You can still message the seller in case the deal falls through.
+        </Text>
+      ) : null}
+      <View className="flex-row gap-2">
+        <Button
+          title="Chat with seller"
+          icon="chatbubble-outline"
+          variant={available ? 'secondary' : 'primary'}
+          className="flex-1"
+          loading={opening}
+          onPress={() => open(listing.id, (e) => Alert.alert('Could not open chat', toUserMessage(e)))}
+        />
+        {available ? (
+          <Button
+            title={listing.is_negotiable ? 'Make an offer' : 'Buy at this price'}
+            icon="pricetag-outline"
+            className="flex-1"
+            onPress={() => requireAuth(() => setOfferOpen(true))}
+          />
+        ) : null}
+      </View>
+      <OfferSheet
+        visible={offerOpen}
+        onClose={() => setOfferOpen(false)}
+        mode={{
+          kind: 'make',
+          listingTitle: listing.title,
+          price: listing.price_php,
+          isNegotiable: listing.is_negotiable,
+        }}
+        onSubmit={async (amount) => {
+          const offer = await makeOffer.mutateAsync({ listingId: listing.id, amount });
+          setOfferOpen(false);
+          router.push({ pathname: '/chat/[id]', params: { id: offer.conversation_id } });
+        }}
+      />
+    </View>
+  );
+}
+
 function DetailSkeleton() {
   return (
     <View className="gap-4">
@@ -165,6 +238,8 @@ export default function ListingDetailScreen() {
 
   const l = listing.data;
   const isOwner = !!l && l.seller_id === userId;
+  const requireAuth = useRequireAuth();
+  const [reporting, setReporting] = useState(false);
 
   const share = () => {
     if (!l) return;
@@ -190,6 +265,17 @@ export default function ListingDetailScreen() {
                   <Icon name="share-outline" size={24} />
                 </Pressable>
                 <FavoriteButton listingId={l.id} sellerId={l.seller_id} variant="plain" />
+                {!isOwner ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Report listing"
+                    hitSlop={8}
+                    onPress={() => requireAuth(() => setReporting(true))}
+                    className="h-10 w-10 items-center justify-center"
+                  >
+                    <Icon name="flag-outline" size={22} />
+                  </Pressable>
+                ) : null}
               </View>
             ) : null,
         }}
@@ -226,7 +312,7 @@ export default function ListingDetailScreen() {
               </Text>
             </View>
 
-            {isOwner ? <OwnerActions listing={l} /> : null}
+            {isOwner ? <OwnerActions listing={l} /> : <BuyerActions listing={l} />}
 
             <SpecList
               defs={defs.data ?? []}
@@ -256,21 +342,27 @@ export default function ListingDetailScreen() {
             ) : null}
 
             {l.seller ? (
-              <Card className="flex-row items-center gap-3">
-                <Avatar uri={avatarUrl(l.seller.avatar_path)} name={l.seller.display_name} size={48} />
-                <View className="flex-1">
-                  <Text weight="semibold">{l.seller.display_name}</Text>
-                  <Text variant="caption" tone="muted">
-                    @{l.seller.username} · Joined{' '}
-                    {new Date(l.seller.created_at).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' })}
-                  </Text>
-                  <Text variant="caption" tone="muted">
-                    {l.seller.rating_count > 0
-                      ? `★ ${Number(l.seller.rating_avg).toFixed(1)} (${l.seller.rating_count} reviews)`
-                      : 'No reviews yet'}
-                  </Text>
-                </View>
-              </Card>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`Seller ${l.seller.display_name}. View profile`}
+                onPress={() => router.push({ pathname: '/user/[id]', params: { id: l.seller!.id } })}
+                className="active:opacity-80"
+              >
+                <Card className="flex-row items-center gap-3">
+                  <Avatar uri={avatarUrl(l.seller.avatar_path)} name={l.seller.display_name} size={48} />
+                  <View className="flex-1">
+                    <Text weight="semibold">{l.seller.display_name}</Text>
+                    <Text variant="caption" tone="muted">
+                      @{l.seller.username} · Joined{' '}
+                      {new Date(l.seller.created_at).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' })}
+                    </Text>
+                    <Text variant="caption" tone="muted">
+                      {ratingSummary(l.seller.rating_avg, l.seller.rating_count)}
+                    </Text>
+                  </View>
+                  <Icon name="chevron-forward" size={18} color="text-muted" />
+                </Card>
+              </Pressable>
             ) : null}
 
             {!isOwner ? (
@@ -289,6 +381,9 @@ export default function ListingDetailScreen() {
           </View>
         </Screen>
       )}
+      {l && !isOwner ? (
+        <ReportSheet visible={reporting} onClose={() => setReporting(false)} target="listing" targetId={l.id} />
+      ) : null}
     </>
   );
 }

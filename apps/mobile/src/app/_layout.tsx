@@ -2,7 +2,7 @@ import '../global.css';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Stack, type Href } from 'expo-router';
+import { router, Stack, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -12,8 +12,11 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { signOut } from '@/features/auth/api';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { useUserRealtime } from '@/features/messaging/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
+import { listenForNotificationTaps, registerForPush } from '@/lib/push';
 import { queryClient } from '@/lib/queryClient';
 import { usePersistedStoresHydrated } from '@/lib/useHydrated';
 import { useOnboardingStore } from '@/stores/onboardingStore';
@@ -54,7 +57,9 @@ function RootNavigator() {
 
   const isSignedIn = !!session;
   const profileResolved = !isSignedIn || profile.isFetched;
-  const needsProfileSetup = isSignedIn && profile.isSuccess && !profile.data?.username;
+  // An account deleted on another device: its session ends at the next refresh; end it now.
+  const isDeleted = isSignedIn && profile.data?.status === 'deleted';
+  const needsProfileSetup = isSignedIn && profile.isSuccess && !isDeleted && !profile.data?.username;
   const ready = isReady && profileResolved;
   // Where a blocked route sends the user. Must be explicit: without `redirectTo`,
   // Expo Router falls back to the first allowed route in *file-name* order, which
@@ -65,10 +70,15 @@ function RootNavigator() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+  useEffect(() => {
+    if (isDeleted) void signOut().catch(() => undefined);
+  }, [isDeleted]);
+
   if (!ready) return null;
 
   return (
     <>
+      {isSignedIn && !needsProfileSetup ? <SignedInEffects /> : null}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -94,6 +104,8 @@ function RootNavigator() {
         <Stack.Protected guard={hasCompletedOnboarding && !needsProfileSetup} redirectTo={home}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="listing/[id]" options={{ title: '' }} />
+          <Stack.Screen name="user/[id]" options={{ title: '' }} />
+          <Stack.Screen name="help" options={{ title: 'Help and safety' }} />
         </Stack.Protected>
 
         {/* Signed-in only */}
@@ -104,6 +116,15 @@ function RootNavigator() {
           />
           <Stack.Screen name="my-listings" options={{ title: 'My listings' }} />
           <Stack.Screen name="favorites" options={{ title: 'Saved items' }} />
+          <Stack.Screen name="chat/[id]" options={{ title: '' }} />
+          <Stack.Screen name="offers" options={{ title: 'My offers' }} />
+          <Stack.Screen name="transactions" options={{ title: 'My deals' }} />
+          <Stack.Screen name="transaction/[id]" options={{ title: 'Deal' }} />
+          <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+          <Stack.Screen name="notification-settings" options={{ title: 'Notification settings' }} />
+          <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+          <Stack.Screen name="blocked-users" options={{ title: 'Blocked users' }} />
+          <Stack.Screen name="account" options={{ title: 'Account' }} />
         </Stack.Protected>
 
         {/* Guest-only auth screens */}
@@ -117,4 +138,21 @@ function RootNavigator() {
       </Stack>
     </>
   );
+}
+
+/** Background work that only makes sense with an account: live updates and push. */
+function SignedInEffects() {
+  useUserRealtime();
+
+  useEffect(() => {
+    // Silent: registers only if the user already allowed notifications.
+    registerForPush({ prompt: false }).catch(() => undefined);
+    let cleanup = () => {};
+    void listenForNotificationTaps((href) => router.push(href as never)).then((fn) => {
+      cleanup = fn;
+    });
+    return () => cleanup();
+  }, []);
+
+  return null;
 }

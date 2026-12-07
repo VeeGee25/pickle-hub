@@ -76,3 +76,11 @@ from (values
 ) as v(cat, brand, model, title, descr, price, nego, cond, attrs, place, delivery, featured, age)
 join public.categories c on c.slug = v.cat
 join public.brands b on b.name = v.brand;
+
+-- -----------------------------------------------------------------------------
+-- Local push wiring: the notifications trigger calls the send-push function via
+-- the local API gateway. The secret matches supabase/functions/.env.example.
+-- Hosted projects set their own values (docs/push-notifications.md).
+-- -----------------------------------------------------------------------------
+select vault.create_secret('http://supabase_kong_pickle-hub:8000/functions/v1/send-push', 'push_function_url');
+select vault.create_secret('local-dev-push-secret', 'push_function_secret');

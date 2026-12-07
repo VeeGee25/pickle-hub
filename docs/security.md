@@ -12,9 +12,17 @@
 - **Errors:** raw database errors are never shown to users (`toUserMessage`).
 - **Supply chain:** pnpm blocks dependency install scripts by default. Exceptions are listed in `pnpm-workspace.yaml`.
 
+## Added in Phases 3–4
+
+- **Function allowlist.** A bug found in Phase 4: functions were still executable by PUBLIC (the Phase 1 per-schema revoke had no effect), so internal helpers like `notify_user` could be called from the app. EXECUTE is now revoked from PUBLIC globally, and a pgTAP test pins the exact list of functions `anon` and `authenticated` can call. See [database.md](database.md#function-privileges-security-fix-in-phase-4).
+- **Account deletion** re-checks the password server-side, so a stolen session alone can't delete an account.
+- **Blocking and reports** are written only through RPCs (no direct inserts), with rate limits on reports. Reports are readable only by the reporter and moderators.
+- **Private chat photos** (signed URLs, participants only).
+
 ## Verified by tests
 
-`supabase/tests/01_foundation_rls.sql` (24 checks) covers anonymous access, writing another user's profile, self-assigning admin, writing ratings or status, username rules, and RLS being enabled everywhere. API-level checks against the local stack covered sign-up, verification and reset, and privilege-escalation attempts.
+- pgTAP (`supabase/tests/*.sql`, 164 checks): anonymous access, writing another user's profile, self-assigning admin, writing ratings or status, username rules, RLS on every table, chat privacy, offer and deal rules, review eligibility, report rules, blocking, suspension, deletion, and the function allowlist.
+- `pnpm test:api`: privilege escalation through the API, chat photo privacy, internal functions not callable, and account deletion through the Edge Function.
 
 ## Before production
 

@@ -23,3 +23,5 @@ If `docker` isn't found in a terminal right after installing Docker Desktop, res
 5. In **Authentication → Policies**, set the minimum password length to 8 and require letters and digits.
 6. In **Authentication → SMTP**, configure a real SMTP provider before launch. The built-in sender is heavily rate-limited and meant for testing only.
 7. Put the project URL and **publishable (anon)** key in `apps/mobile/.env`. Put the same values plus the **service-role key** in `apps/admin/.env.local`. Never put the service-role key in the mobile app.
+8. For push notifications, deploy the `send-push` function and store its URL and secret in Vault. See [push-notifications.md](push-notifications.md). Without this, notifications still appear in the app.
+9. Deploy the account deletion function **with** JWT verification (the default): `pnpm exec supabase functions deploy delete-account`. It needs no extra secrets (`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided by the platform). Without it, **Delete account** in the app shows an error. App stores require in-app account deletion.

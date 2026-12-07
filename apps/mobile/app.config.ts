@@ -49,6 +49,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     'expo-image',
     'expo-web-browser',
+    ['expo-notifications', { color: '#12372A' }],
   ],
   experiments: { typedRoutes: true },
   extra: {

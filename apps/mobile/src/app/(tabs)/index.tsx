@@ -7,9 +7,11 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { CategoryGrid } from '@/features/catalog/CategoryGrid';
 import { ListingRail } from '@/features/listings/components/ListingRail';
 import { useFeed, useNearby, useRecommended } from '@/features/listings/hooks';
+import { useUnreadCounts } from '@/features/messaging/hooks';
 import { LocationPicker } from '@/features/profile/components/LocationPicker';
 import { useLocation, useMyProfile } from '@/features/profile/hooks';
 import { useStartSelling } from '@/features/sell/useStartSelling';
+import { SuspendedNotice } from '@/features/profile/components/SuspendedNotice';
 import { useBrowseLocationStore } from '@/stores/browseLocationStore';
 
 function greeting(date = new Date()): string {
@@ -37,6 +39,7 @@ export default function HomeScreen() {
   const preOwned = useFeed('pre_owned');
   const nearby = useNearby(locationId, location.data?.province);
   const recommended = useRecommended();
+  const unreadNotifications = useUnreadCounts().data?.notifications ?? 0;
 
   const firstName = profile.data?.display_name?.split(' ')[0];
 
@@ -59,10 +62,32 @@ export default function HomeScreen() {
     >
       <View className="gap-4 px-5">
         <View className="gap-1">
-          <Text tone="muted">
-            {greeting()}
-            {firstName ? `, ${firstName}` : ''} 👋
-          </Text>
+          <View className="flex-row items-center justify-between">
+            <Text tone="muted">
+              {greeting()}
+              {firstName ? `, ${firstName}` : ''} 👋
+            </Text>
+            {session ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  unreadNotifications ? `Notifications, ${unreadNotifications} unread` : 'Notifications'
+                }
+                hitSlop={8}
+                onPress={() => router.push('/notifications')}
+                className="h-10 w-10 items-center justify-center"
+              >
+                <Icon name="notifications-outline" size={24} />
+                {unreadNotifications ? (
+                  <View className="absolute right-1 top-1 min-w-4 items-center rounded-full bg-danger px-1">
+                    <Text variant="caption" weight="bold" tone="inverse" style={{ fontSize: 10 }}>
+                      {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
+            ) : null}
+          </View>
           <Text variant="title">Find your next game-changer</Text>
           <LocationPicker variant="chip" value={locationId} onChange={setLocationId} />
         </View>
@@ -76,6 +101,8 @@ export default function HomeScreen() {
           <Icon name="search" size={20} color="text-muted" />
           <Text tone="muted">Search paddles, shoes, bags…</Text>
         </Pressable>
+
+        <SuspendedNotice />
 
         {/* Static promotional content (not data). */}
         <Card variant="primary" className="gap-3">

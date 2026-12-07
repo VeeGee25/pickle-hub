@@ -5,6 +5,7 @@ import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useUnreadCounts } from '@/features/messaging/hooks';
 import { useStartSelling } from '@/features/sell/useStartSelling';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -42,6 +43,7 @@ export default function TabsLayout() {
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
   const { startNew } = useStartSelling();
+  const unread = useUnreadCounts().data?.messages ?? 0;
 
   return (
     <Tabs
@@ -80,7 +82,12 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="inbox"
-        options={{ title: 'Inbox', tabBarIcon: tabIcon('chatbubbles-outline', 'chatbubbles') }}
+        options={{
+          title: 'Inbox',
+          tabBarIcon: tabIcon('chatbubbles-outline', 'chatbubbles'),
+          tabBarBadge: session && unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors['primary-foreground'], fontSize: 11 },
+        }}
       />
       <Tabs.Screen
         name="profile"

@@ -1,4 +1,5 @@
 import type { ForgotPasswordInput, ResetPasswordInput, SignInInput, SignUpInput } from '@picklehub/shared';
+import { unregisterPushForThisDevice } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 export async function signIn({ email, password }: SignInInput) {
@@ -37,6 +38,8 @@ export async function resetPasswordWithCode(email: string, token: string, { pass
 }
 
 export async function signOut() {
+  // Stop push alerts for this account on this phone; never block signing out.
+  await unregisterPushForThisDevice().catch(() => undefined);
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

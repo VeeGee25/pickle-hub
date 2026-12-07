@@ -36,3 +36,21 @@ export function canTransitionTransaction(from: TransactionStatus, to: Transactio
 export function isOpenTransaction(status: TransactionStatus): boolean {
   return status === 'reserved' || status === 'arrangement_pending' || status === 'disputed';
 }
+
+export type TransactionAction = 'arrange' | 'confirm' | 'cancel' | 'dispute';
+
+/** Which deal actions to show `role`. Mirrors the confirm/cancel/dispute rules in Postgres. */
+export function availableTransactionActions(params: {
+  status: TransactionStatus;
+  role: OfferRole;
+  buyerConfirmed: boolean;
+  sellerConfirmed: boolean;
+}): TransactionAction[] {
+  const { status, role, buyerConfirmed, sellerConfirmed } = params;
+  if (status !== 'reserved' && status !== 'arrangement_pending') return [];
+  const iConfirmed = role === 'buyer' ? buyerConfirmed : sellerConfirmed;
+  const actions: TransactionAction[] = ['arrange'];
+  if (!iConfirmed) actions.push('confirm');
+  actions.push('cancel', 'dispute');
+  return actions;
+}

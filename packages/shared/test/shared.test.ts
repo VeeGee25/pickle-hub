@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   availableOfferActions,
+  availableTransactionActions,
+  canReviewDeal,
+  deleteAccountSchema,
+  reportSchema,
+  reviewSchema,
+  counterAmountSchema,
+  offerAmountSchema,
   canTransitionTransaction,
   formatPHP,
   formatRelativeTime,
@@ -80,5 +87,72 @@ describe('transaction transitions', () => {
     expect(canTransitionTransaction('reserved', 'completed')).toBe(true);
     expect(canTransitionTransaction('completed', 'cancelled')).toBe(false);
     expect(canTransitionTransaction('cancelled', 'reserved')).toBe(false);
+  });
+});
+
+describe('offer amounts', () => {
+  it('rejects offers above the price and off-price offers on fixed-price listings', () => {
+    const negotiable = offerAmountSchema({ price: 9500, isNegotiable: true });
+    expect(negotiable.safeParse(8000).success).toBe(true);
+    expect(negotiable.safeParse(9600).success).toBe(false);
+    const fixed = offerAmountSchema({ price: 9500, isNegotiable: false });
+    expect(fixed.safeParse(9500).success).toBe(true);
+    expect(fixed.safeParse(9000).success).toBe(false);
+  });
+
+  it('requires a different counter amount', () => {
+    const counter = counterAmountSchema({ price: 9500, currentOffer: 8000 });
+    expect(counter.safeParse(9000).success).toBe(true);
+    expect(counter.safeParse(8000).success).toBe(false);
+  });
+});
+
+describe('availableTransactionActions', () => {
+  it('hides confirm once you confirmed, and everything once closed', () => {
+    expect(
+      availableTransactionActions({
+        status: 'arrangement_pending',
+        role: 'buyer',
+        buyerConfirmed: true,
+        sellerConfirmed: false,
+      }),
+    ).toEqual(['arrange', 'cancel', 'dispute']);
+    expect(
+      availableTransactionActions({ status: 'reserved', role: 'seller', buyerConfirmed: true, sellerConfirmed: false }),
+    ).toContain('confirm');
+    expect(
+      availableTransactionActions({ status: 'disputed', role: 'buyer', buyerConfirmed: false, sellerConfirmed: false }),
+    ).toEqual([]);
+  });
+});
+
+describe('community schemas', () => {
+  it('requires a 1–5 star rating and limits comments', () => {
+    expect(reviewSchema.safeParse({ rating: 5, comment: ' Smooth deal ' }).data?.comment).toBe('Smooth deal');
+    expect(reviewSchema.safeParse({ rating: 0 }).success).toBe(false);
+    expect(reviewSchema.safeParse({ rating: 4.5 }).success).toBe(false);
+    expect(reviewSchema.safeParse({ rating: 3, comment: 'x'.repeat(1001) }).success).toBe(false);
+  });
+
+  it('needs details only when the report reason is "other"', () => {
+    expect(reportSchema.safeParse({ reason: 'scam' }).success).toBe(true);
+    expect(reportSchema.safeParse({ reason: 'other', details: 'short' }).success).toBe(false);
+    expect(reportSchema.safeParse({ reason: 'other', details: 'Seller asked me to pay outside the app' }).success).toBe(
+      true,
+    );
+    expect(reportSchema.safeParse({ reason: 'not-a-reason' }).success).toBe(false);
+  });
+
+  it('asks for the password and the word DELETE before deleting an account', () => {
+    expect(deleteAccountSchema.safeParse({ password: 'x', confirm: 'DELETE' }).success).toBe(true);
+    expect(deleteAccountSchema.safeParse({ password: 'x', confirm: 'delete' }).success).toBe(false);
+    expect(deleteAccountSchema.safeParse({ password: '', confirm: 'DELETE' }).success).toBe(false);
+  });
+
+  it('allows reviews for 30 days after completion', () => {
+    const now = new Date('2026-12-31T00:00:00Z');
+    expect(canReviewDeal('2026-12-02T00:00:00Z', now)).toBe(true);
+    expect(canReviewDeal('2026-11-30T00:00:00Z', now)).toBe(false);
+    expect(canReviewDeal(null, now)).toBe(false);
   });
 });

@@ -27,7 +27,7 @@ export function toUserMessage(error: unknown, fallback = 'Something went wrong. 
       case 'same_password':
         return 'Your new password must be different from the old one.';
       case 'user_banned':
-        return 'This account has been suspended. Contact support for help.';
+        return "This account is suspended or has been deleted, so it can't sign in.";
       default:
         return fallback;
     }

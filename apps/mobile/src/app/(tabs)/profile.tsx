@@ -15,7 +15,9 @@ import {
 import { useAuth } from '@/features/auth/AuthProvider';
 import { signOut } from '@/features/auth/api';
 import { formatLocation } from '@/features/profile/components/LocationPicker';
+import { SuspendedNotice } from '@/features/profile/components/SuspendedNotice';
 import { useLocation, useMyProfile } from '@/features/profile/hooks';
+import { ratingSummary } from '@/features/reviews/components/StarRating';
 import { cn } from '@/lib/cn';
 import { toUserMessage } from '@/lib/errors';
 import { avatarUrl } from '@/lib/storage';
@@ -88,18 +90,27 @@ function ProfileHeader() {
   const joined = new Date(p.created_at).toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
 
   return (
-    <View className="flex-row items-center gap-4">
-      <Avatar uri={photo} name={p.display_name} size={72} />
-      <View className="flex-1 gap-0.5">
-        <Text variant="heading">{p.display_name}</Text>
-        <Text tone="muted">@{p.username}</Text>
-        <Text variant="caption" tone="muted">
-          {location.data ? `${formatLocation(location.data)} · ` : ''}Joined {joined}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {p.rating_count > 0 ? `★ ${Number(p.rating_avg).toFixed(1)} (${p.rating_count} reviews)` : 'No reviews yet'}
-        </Text>
-      </View>
+    <View className="gap-4">
+      <SuspendedNotice />
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="View your public profile"
+        onPress={() => router.push({ pathname: '/user/[id]', params: { id: p.id } })}
+        className="flex-row items-center gap-4 active:opacity-70"
+      >
+        <Avatar uri={photo} name={p.display_name} size={72} />
+        <View className="flex-1 gap-0.5">
+          <Text variant="heading">{p.display_name}</Text>
+          <Text tone="muted">@{p.username}</Text>
+          <Text variant="caption" tone="muted">
+            {location.data ? `${formatLocation(location.data)} · ` : ''}Joined {joined}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {ratingSummary(p.rating_avg, p.rating_count)}
+          </Text>
+        </View>
+        <Icon name="chevron-forward" size={18} color="text-muted" />
+      </Pressable>
     </View>
   );
 }
@@ -138,8 +149,15 @@ export default function ProfileScreen() {
 
       {session ? (
         <Card className="py-1">
+          <MenuRow icon="create-outline" label="Edit profile" href="/edit-profile" />
           <MenuRow icon="pricetags-outline" label="My listings" href="/my-listings" />
+          <MenuRow icon="receipt-outline" label="My deals" href="/transactions" />
+          <MenuRow icon="cash-outline" label="My offers" href="/offers" />
           <MenuRow icon="heart-outline" label="Saved items" href="/favorites" />
+          <MenuRow icon="notifications-outline" label="Notifications" href="/notifications" />
+          <MenuRow icon="options-outline" label="Notification settings" href="/notification-settings" />
+          <MenuRow icon="ban-outline" label="Blocked users" href="/blocked-users" />
+          <MenuRow icon="person-outline" label="Account" href="/account" />
         </Card>
       ) : null}
 
@@ -148,6 +166,7 @@ export default function ProfileScreen() {
       </Card>
 
       <Card className="py-1">
+        <MenuRow icon="help-circle-outline" label="Help and safety" href="/help" />
         <MenuRow icon="document-text-outline" label="Terms of Service" href="/legal/terms" />
         <MenuRow icon="lock-closed-outline" label="Privacy Policy" href="/legal/privacy" />
         <MenuRow icon="people-outline" label="Community Guidelines" href="/legal/guidelines" />

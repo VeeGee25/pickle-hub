@@ -40,6 +40,15 @@ export const OFFER_STATUSES = [
   'cancelled',
 ] as const;
 export type OfferStatus = (typeof OFFER_STATUSES)[number];
+export const OFFER_STATUS_LABELS: Record<OfferStatus, string> = {
+  pending: 'Pending',
+  accepted: 'Accepted',
+  declined: 'Declined',
+  countered: 'Countered',
+  withdrawn: 'Withdrawn',
+  expired: 'Expired',
+  cancelled: 'Cancelled',
+};
 
 export const TRANSACTION_STATUSES = ['reserved', 'arrangement_pending', 'completed', 'cancelled', 'disputed'] as const;
 export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];
@@ -53,6 +62,12 @@ export const TRANSACTION_STATUS_LABELS: Record<TransactionStatus, string> = {
 
 export const TRANSACTION_METHODS = ['meetup', 'pickup', 'courier', 'direct'] as const;
 export type TransactionMethod = (typeof TRANSACTION_METHODS)[number];
+export const TRANSACTION_METHOD_LABELS: Record<TransactionMethod, string> = {
+  meetup: 'Personal meetup',
+  pickup: 'Pickup at seller',
+  courier: 'Courier delivery',
+  direct: 'Other arrangement',
+};
 
 export const REPORT_REASONS = [
   'counterfeit',

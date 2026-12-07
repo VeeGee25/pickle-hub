@@ -14,6 +14,7 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "test:api": "node scripts/api-e2e.mjs",
     "db:types": "supabase gen types typescript > packages/shared/src/database.types.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
