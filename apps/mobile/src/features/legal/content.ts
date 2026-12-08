@@ -60,7 +60,7 @@ export const LEGAL_DOCUMENTS = {
       },
       {
         heading: 'What we do not collect',
-        body: 'We do not collect payment card numbers, bank credentials or PINs. We do not track your precise GPS location — you choose your city or municipality.',
+        body: 'We do not collect payment card numbers, bank credentials or PINs. We do not store or track your GPS position. If you allow location access, the app reads an approximate position on your device only to find your city or municipality (your phone’s operating system turns the position into a place name); only that city is used. You can always choose your city yourself instead, and you can turn location access off in your phone’s settings.',
       },
       {
         heading: 'How we use it',

@@ -6,11 +6,22 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 interface BrowseLocationState {
   locationId: string | null;
   setLocationId: (id: string | null) => void;
+  /** Home offers automatic detection once; after that it's available from the location picker. */
+  autoDetectOffered: boolean;
+  setAutoDetectOffered: () => void;
 }
 
 export const useBrowseLocationStore = create<BrowseLocationState>()(
-  persist((set) => ({ locationId: null, setLocationId: (locationId) => set({ locationId }) }), {
-    name: 'picklehub.browse-location',
-    storage: createJSONStorage(() => AsyncStorage),
-  }),
+  persist(
+    (set) => ({
+      locationId: null,
+      setLocationId: (locationId) => set({ locationId }),
+      autoDetectOffered: false,
+      setAutoDetectOffered: () => set({ autoDetectOffered: true }),
+    }),
+    {
+      name: 'picklehub.browse-location',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
 );

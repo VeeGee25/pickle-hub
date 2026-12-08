@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signInSchema, type SignInInput } from '@picklehub/shared';
 import { FormInput } from '@/components/form/FormInput';
-import { Button, Screen, Text } from '@/components/ui';
+import { Button, Logo, Screen, Text } from '@/components/ui';
 import { signIn } from '@/features/auth/api';
 import { toUserMessage } from '@/lib/errors';
 
@@ -37,6 +37,9 @@ export default function SignInScreen() {
   return (
     <Screen scroll keyboardAware edges={['left', 'right', 'bottom']} contentClassName="gap-6 pt-4">
       <View className="gap-2">
+        <View className="mb-4 items-center">
+          <Logo width={200} />
+        </View>
         <Text variant="title">Welcome back</Text>
         <Text tone="muted">Sign in to buy, sell and chat with players.</Text>
       </View>

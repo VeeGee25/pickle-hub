@@ -39,10 +39,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-splash-screen',
       {
         image: './assets/splash-icon.png',
-        imageWidth: 180,
+        imageWidth: 260,
         resizeMode: 'contain',
         backgroundColor: '#12372A',
         dark: { image: './assets/splash-icon.png', backgroundColor: '#0B1F17' },
+      },
+    ],
+    [
+      'expo-location',
+      {
+        // Foreground only, approximate: the app only needs the city or municipality.
+        locationWhenInUsePermission:
+          'Pickle Hub uses your approximate location to find your city so it can show gear for sale near you.',
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        isIosReducedAccuracyByDefault: true,
+        locationFullAccuracyPermission: false,
+        motionUsagePermission: false,
       },
     ],
     'expo-font',

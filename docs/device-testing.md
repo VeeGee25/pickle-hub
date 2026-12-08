@@ -61,3 +61,10 @@ Accounts as in Phase 3 (`seller@`, `buyer@`, password `PickleHub123`). Run `pnpm
 7. Profile → **Help**: the FAQ opens and links to the guidelines.
 8. Profile → **Account** → **Delete account** with a throwaway account (create one by signing up): a wrong password is refused; with an open deal it's refused with a message; otherwise you're signed out, and signing in again fails. The account's profile shows "Deleted user". Locally the Edge Function runs automatically with `supabase start`; on a hosted project deploy it first (see [supabase-setup.md](supabase-setup.md)).
 9. Suspension: in Studio, set a test user's `profiles.status` to `suspended`. The app shows a notice on Home and Profile, and selling, chatting and offers are refused with a clear message.
+
+## Manual checklist: device location
+
+1. Fresh install (or clear app data): after onboarding, Home asks for location permission once. Allow it: the location chip shows your city and "Nearby" uses it.
+2. Deny it instead: Home keeps your profile city (or "Set your location") and doesn't ask again on its own.
+3. Tap the location chip → **Use my current location**: it finds your city, or explains why not (permission off, location services off, no match). When permission was permanently denied, **Open Settings** opens the app's settings.
+4. Profile setup, Edit profile and the sell flow's location field have the same option.

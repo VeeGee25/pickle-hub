@@ -1,12 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Icon, Screen, Text } from '@/components/ui';
+import { Button, Card, Icon, Logo, Screen, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { CategoryGrid } from '@/features/catalog/CategoryGrid';
 import { ListingRail } from '@/features/listings/components/ListingRail';
 import { useFeed, useNearby, useRecommended } from '@/features/listings/hooks';
+import { useDetectLocation } from '@/features/location/useDetectLocation';
 import { useUnreadCounts } from '@/features/messaging/hooks';
 import { LocationPicker } from '@/features/profile/components/LocationPicker';
 import { useLocation, useMyProfile } from '@/features/profile/hooks';
@@ -14,11 +15,26 @@ import { useStartSelling } from '@/features/sell/useStartSelling';
 import { SuspendedNotice } from '@/features/profile/components/SuspendedNotice';
 import { useBrowseLocationStore } from '@/stores/browseLocationStore';
 
-function greeting(date = new Date()): string {
-  const h = date.getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
+/**
+ * The first time Home opens without a chosen browsing location, ask for location
+ * permission and use the detected city for "Nearby". If it's refused or no city matches,
+ * Home keeps using the profile location (or none); the location picker offers it again.
+ */
+function useAutoDetectLocationOnce(storedLocationId: string | null, setLocationId: (id: string) => void) {
+  const offered = useBrowseLocationStore((s) => s.autoDetectOffered);
+  const setOffered = useBrowseLocationStore((s) => s.setAutoDetectOffered);
+  const [hydrated, setHydrated] = useState(() => useBrowseLocationStore.persist.hasHydrated());
+  const { detect } = useDetectLocation();
+
+  useEffect(() => useBrowseLocationStore.persist.onFinishHydration(() => setHydrated(true)), []);
+
+  useEffect(() => {
+    if (!hydrated || offered || storedLocationId) return;
+    setOffered();
+    void detect().then((found) => {
+      if (found) setLocationId(found.id);
+    });
+  }, [hydrated, offered, storedLocationId, setOffered, detect, setLocationId]);
 }
 
 export default function HomeScreen() {
@@ -32,6 +48,7 @@ export default function HomeScreen() {
   const setLocationId = useBrowseLocationStore((s) => s.setLocationId);
   const locationId = storedLocationId ?? profile.data?.location_id ?? null;
   const location = useLocation(locationId);
+  useAutoDetectLocationOnce(storedLocationId, setLocationId);
 
   const recent = useFeed('recent');
   const featured = useFeed('featured');
@@ -40,8 +57,6 @@ export default function HomeScreen() {
   const nearby = useNearby(locationId, location.data?.province);
   const recommended = useRecommended();
   const unreadNotifications = useUnreadCounts().data?.notifications ?? 0;
-
-  const firstName = profile.data?.display_name?.split(' ')[0];
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -62,11 +77,8 @@ export default function HomeScreen() {
     >
       <View className="gap-4 px-5">
         <View className="gap-1">
-          <View className="flex-row items-center justify-between">
-            <Text tone="muted">
-              {greeting()}
-              {firstName ? `, ${firstName}` : ''} 👋
-            </Text>
+          <View className="h-10 flex-row items-center justify-between gap-3">
+            <Logo width={128} />
             {session ? (
               <Pressable
                 accessibilityRole="button"
@@ -88,7 +100,6 @@ export default function HomeScreen() {
               </Pressable>
             ) : null}
           </View>
-          <Text variant="title">Find your next game-changer</Text>
           <LocationPicker variant="chip" value={locationId} onChange={setLocationId} />
         </View>
 

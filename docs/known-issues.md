@@ -29,6 +29,8 @@
 - **Dev seed listings have no photos** (cards show a placeholder). Add photos through the sell flow to test galleries.
 - **Interim screens** (admin home) are listed in [feature-checklist.md](feature-checklist.md) and are replaced in later phases.
 
+- **Device location** finds your city by name: the phone's reverse geocoder (Google on Android, Apple on iOS) returns a place name that's matched to the PSGC list. Some places may not match (for example a barangay or mall name instead of the city); the picker then asks you to search instead. Android declares both approximate and precise location (the library's default), but the app only requests low accuracy. The draft Privacy Policy describes this; have it reviewed.
+
 ## Pending integrations (out of scope for v1, by design)
 
 GCash or Maya checkout, escrow, seller payouts, courier APIs, AI recommendations or descriptions, authenticity verification, paid featured listings, subscriptions, auctions.

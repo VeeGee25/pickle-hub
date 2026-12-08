@@ -8,7 +8,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Icon, Screen, Text, type IconName } from '@/components/ui';
+import { Button, Icon, Logo, Screen, Text, type IconName } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 
@@ -81,9 +81,13 @@ export default function OnboardingScreen() {
         onMomentumScrollEnd={onMomentumScrollEnd}
         renderItem={({ item }) => (
           <View style={{ width }} className="flex-1 items-center justify-center gap-6 px-8">
-            <View className="h-36 w-36 items-center justify-center rounded-full bg-primary">
-              <Icon name={item.icon} size={72} color="accent" />
-            </View>
+            {item.key === 'welcome' ? (
+              <Logo width={260} />
+            ) : (
+              <View className="h-36 w-36 items-center justify-center rounded-full bg-primary">
+                <Icon name={item.icon} size={72} color="accent" />
+              </View>
+            )}
             <Text variant="display" className="text-center">
               {item.title}
             </Text>

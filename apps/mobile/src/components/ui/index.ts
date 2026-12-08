@@ -12,3 +12,4 @@ export * from './Skeleton';
 export * from './Text';
 export * from './Sheet';
 export * from './MenuSheet';
+export * from './Logo';

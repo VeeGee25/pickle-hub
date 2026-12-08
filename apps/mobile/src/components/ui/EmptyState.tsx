@@ -26,7 +26,7 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
         </Text>
       ) : null}
       {actionLabel && onAction ? (
-        <Button title={actionLabel} onPress={onAction} fullWidth={false} className="mt-2" />
+        <Button title={actionLabel} onPress={onAction} fullWidth={false} align="center" className="mt-2" />
       ) : null}
     </View>
   );

@@ -36,6 +36,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
   loading?: boolean;
   icon?: IconName;
   fullWidth?: boolean;
+  /** Where a non-full-width button sits in its column. */
+  align?: 'start' | 'center';
   className?: string;
 }
 
@@ -47,6 +49,7 @@ export function Button({
   disabled,
   icon,
   fullWidth = true,
+  align = 'start',
   className,
   onPress,
   ...props
@@ -69,7 +72,7 @@ export function Button({
         'flex-row items-center justify-center active:opacity-80',
         containerClasses[variant],
         sizeClasses[size],
-        fullWidth ? 'w-full' : 'self-start',
+        fullWidth ? 'w-full' : align === 'center' ? 'self-center' : 'self-start',
         isDisabled && 'opacity-50',
         className,
       )}

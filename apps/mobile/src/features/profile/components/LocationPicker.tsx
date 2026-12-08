@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Modal, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Icon, Input, Skeleton, Text } from '@/components/ui';
+import { Button, Icon, Input, Skeleton, Text } from '@/components/ui';
+import { useDetectLocation } from '@/features/location/useDetectLocation';
 import { cn } from '@/lib/cn';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useLocation, useLocationSearch } from '../hooks';
@@ -33,6 +34,20 @@ export function LocationPicker({
   const debouncedTerm = useDebouncedValue(term, 250);
   const selected = useLocation(value);
   const results = useLocationSearch(debouncedTerm);
+  const { detect, detecting, feedback, clearFeedback } = useDetectLocation();
+
+  const close = () => {
+    setOpen(false);
+    clearFeedback();
+  };
+
+  const pickCurrentLocation = async () => {
+    const found = await detect();
+    if (found) {
+      onChange(found.id);
+      close();
+    }
+  };
 
   const trigger =
     variant === 'chip' ? (
@@ -78,16 +93,11 @@ export function LocationPicker({
         </Text>
       ) : null}
 
-      <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
         <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
           <View className="flex-row items-center justify-between px-5 py-3">
             <Text variant="heading">Choose location</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              hitSlop={12}
-              onPress={() => setOpen(false)}
-            >
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}>
               <Icon name="close" size={26} />
             </Pressable>
           </View>
@@ -101,6 +111,38 @@ export function LocationPicker({
               autoCorrect={false}
               returnKeyType="search"
             />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Use my current location"
+              accessibilityState={{ busy: detecting }}
+              disabled={detecting}
+              onPress={() => void pickCurrentLocation()}
+              className="mt-3 flex-row items-center gap-3 rounded-lg bg-surface-muted px-3 py-3 active:opacity-70"
+            >
+              {detecting ? <ActivityIndicator size="small" /> : <Icon name="navigate" size={20} color="primary" />}
+              <View className="flex-1">
+                <Text weight="medium">{detecting ? 'Finding your city…' : 'Use my current location'}</Text>
+                <Text variant="caption" tone="muted">
+                  Only your city or municipality is used, never your exact position.
+                </Text>
+              </View>
+            </Pressable>
+            {feedback ? (
+              <View className="mt-2 gap-2">
+                <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
+                  {feedback.message}
+                </Text>
+                {feedback.openSettings ? (
+                  <Button
+                    title="Open Settings"
+                    variant="secondary"
+                    size="sm"
+                    fullWidth={false}
+                    onPress={() => void Linking.openSettings()}
+                  />
+                ) : null}
+              </View>
+            ) : null}
           </View>
           {results.isPending ? (
             <View className="gap-3 px-5">
@@ -124,7 +166,7 @@ export function LocationPicker({
                   accessibilityRole="button"
                   onPress={() => {
                     onChange(item.id);
-                    setOpen(false);
+                    close();
                   }}
                   className="flex-row items-center justify-between border-b border-border py-3.5 active:opacity-70"
                 >

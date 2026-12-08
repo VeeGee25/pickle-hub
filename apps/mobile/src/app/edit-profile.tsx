@@ -125,6 +125,7 @@ function EditProfileForm({ profile }: { profile: Profile }) {
           variant="ghost"
           size="sm"
           fullWidth={false}
+          align="center"
           loading={avatar.isPending}
           onPress={() => setPhotoMenu(true)}
         />
