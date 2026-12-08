@@ -9,6 +9,7 @@ import { Button, Icon, Screen, Text } from '@/components/ui';
 import { signUp } from '@/features/auth/api';
 import { toUserMessage } from '@/lib/errors';
 import { cn } from '@/lib/cn';
+import { GoogleSignInButton } from '@/features/auth/components/GoogleSignInButton';
 
 export default function SignUpScreen() {
   const [formError, setFormError] = useState<string | null>(null);
@@ -114,6 +115,7 @@ export default function SignUpScreen() {
       ) : null}
 
       <Button title="Create account" onPress={() => void onSubmit()} loading={formState.isSubmitting} />
+      <GoogleSignInButton />
 
       <View className="flex-row justify-center gap-1">
         <Text tone="muted">Already have an account?</Text>

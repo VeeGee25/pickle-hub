@@ -8,6 +8,7 @@ import { FormInput } from '@/components/form/FormInput';
 import { Button, Logo, Screen, Text } from '@/components/ui';
 import { signIn } from '@/features/auth/api';
 import { toUserMessage } from '@/lib/errors';
+import { GoogleSignInButton } from '@/features/auth/components/GoogleSignInButton';
 
 export default function SignInScreen() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
@@ -82,6 +83,7 @@ export default function SignInScreen() {
       ) : null}
 
       <Button title="Sign in" onPress={() => void onSubmit()} loading={formState.isSubmitting} />
+      <GoogleSignInButton redirect={redirect} />
 
       <View className="flex-row justify-center gap-1">
         <Text tone="muted">New to Pickle Hub?</Text>

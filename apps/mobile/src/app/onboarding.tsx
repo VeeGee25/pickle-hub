@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import {
   FlatList,
   Pressable,
@@ -7,14 +7,17 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Button, Icon, Logo, Screen, Text, type IconName } from '@/components/ui';
+import { Button, Logo, Screen, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useOnboardingStore } from '@/stores/onboardingStore';
+import { useTheme } from '@/theme/ThemeProvider';
 
 interface Slide {
   key: string;
-  icon: IconName;
+  /** Material Community Icons (Ionicons has no handshake). Unused on the logo slide. */
+  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
   title: string;
   body: string;
 }
@@ -22,19 +25,19 @@ interface Slide {
 const SLIDES: Slide[] = [
   {
     key: 'welcome',
-    icon: 'tennisball',
+    icon: 'storefront-outline',
     title: 'Your Court. Your Gear.\nYour Marketplace.',
     body: 'Pickle Hub is the marketplace built only for pickleball players in the Philippines.',
   },
   {
     key: 'buy-sell',
-    icon: 'swap-horizontal',
+    icon: 'storefront-outline',
     title: 'Buy and sell with one account',
     body: 'Find new and pre-owned paddles, shoes and accessories, or list your own gear in minutes.',
   },
   {
     key: 'trust',
-    icon: 'shield-checkmark',
+    icon: 'handshake-outline',
     title: 'Deal with confidence',
     body: 'Chat, negotiate offers and arrange safe meetups. Seller ratings come only from completed deals.',
   },
@@ -42,6 +45,7 @@ const SLIDES: Slide[] = [
 
 export default function OnboardingScreen() {
   const { width } = useWindowDimensions();
+  const { colors } = useTheme();
   const listRef = useRef<FlatList<Slide>>(null);
   const [index, setIndex] = useState(0);
   const completeOnboarding = useOnboardingStore((s) => s.completeOnboarding);
@@ -85,7 +89,13 @@ export default function OnboardingScreen() {
               <Logo width={260} />
             ) : (
               <View className="h-36 w-36 items-center justify-center rounded-full bg-primary">
-                <Icon name={item.icon} size={72} color="accent" />
+                <MaterialCommunityIcons
+                  name={item.icon}
+                  size={72}
+                  color={colors['primary-foreground']}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                />
               </View>
             )}
             <Text variant="display" className="text-center">

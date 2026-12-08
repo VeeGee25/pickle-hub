@@ -10,9 +10,14 @@ const envSchema = z.object({
   supabaseAnonKey: z
     .string()
     .min(20, { error: 'EXPO_PUBLIC_SUPABASE_ANON_KEY is missing — see apps/mobile/.env.example' }),
+  // Optional: Google sign-in is hidden until these are set (see docs/google-sign-in.md).
+  googleWebClientId: z.string().endsWith('.apps.googleusercontent.com').optional().catch(undefined),
+  googleIosClientId: z.string().endsWith('.apps.googleusercontent.com').optional().catch(undefined),
 });
 
 export const env = envSchema.parse({
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+  googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined,
+  googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined,
 });

@@ -1,5 +1,7 @@
 // Deletes the caller's account. Called by the app with the user's session.
-//   1. Verifies the session (the gateway also checks the JWT) and re-checks the password.
+//   1. Verifies the session (the gateway also checks the JWT) and re-authenticates: the
+//      password for email accounts; a sign-in within the last 10 minutes for accounts
+//      without a password (Google), which the app gets by confirming with Google again.
 //   2. public.delete_account_data(): refuses while deals are open, then removes
 //      personal data and anonymises the profile ("Deleted user").
 //   3. Deletes the avatar and listing photos from Storage.
@@ -22,6 +24,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const RECENT_SIGN_IN_MS = 10 * 60_000;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -36,8 +39,8 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: 'Invalid request.' }, 400);
   }
-  if (typeof password !== 'string' || password.length === 0 || password.length > 200) {
-    return json({ error: 'Enter your password.' }, 400);
+  if (password !== undefined && password !== null && (typeof password !== 'string' || password.length > 200)) {
+    return json({ error: 'Invalid request.' }, 400);
   }
 
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -45,16 +48,30 @@ Deno.serve(async (req) => {
 
   const { data: userData, error: userError } = await admin.auth.getUser(jwt);
   const user = userData?.user;
-  if (userError || !user?.email) return json({ error: 'Please sign in again.' }, 401);
+  if (userError || !user) return json({ error: 'Please sign in again.' }, 401);
 
-  // Re-check the password with a throwaway client, so a stolen session alone can't delete the account.
-  const check = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, options);
-  const { error: passwordError } = await check.auth.signInWithPassword({ email: user.email, password });
-  if (passwordError) {
-    const tooMany = passwordError.code === 'over_request_rate_limit';
-    return json({ error: tooMany ? 'Too many attempts. Please wait a minute.' : 'Incorrect password.' }, tooMany ? 429 : 403);
+  // Re-authenticate, so a stolen session alone can't delete the account.
+  const hasPassword = (user.identities ?? []).some((i) => i.provider === 'email');
+  if (hasPassword) {
+    if (typeof password !== 'string' || password.length === 0 || !user.email) {
+      return json({ error: 'Enter your password.' }, 400);
+    }
+    // Check the password with a throwaway client.
+    const check = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, options);
+    const { error: passwordError } = await check.auth.signInWithPassword({ email: user.email, password });
+    if (passwordError) {
+      const tooMany = passwordError.code === 'over_request_rate_limit';
+      return json({ error: tooMany ? 'Too many attempts. Please wait a minute.' : 'Incorrect password.' }, tooMany ? 429 : 403);
+    }
+    await check.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  } else {
+    // Accounts without a password (Google sign-in): the app re-confirms with Google first,
+    // which refreshes last_sign_in_at. Require that to be recent.
+    const lastSignIn = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : 0;
+    if (Date.now() - lastSignIn > RECENT_SIGN_IN_MS) {
+      return json({ error: 'For your security, confirm with Google again, then delete.', reauth: true }, 401);
+    }
   }
-  await check.auth.signOut({ scope: 'local' }).catch(() => undefined);
 
   const { data: cleanup, error: dataError } = await admin.rpc('delete_account_data', { _user_id: user.id });
   if (dataError) {

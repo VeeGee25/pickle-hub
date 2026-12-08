@@ -6,7 +6,8 @@ import type { ColorName } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
+// `inverse` sits on a primary-coloured surface (for example a primary Card) and always contrasts with it.
+type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger' | 'inverse';
 type Size = 'sm' | 'md' | 'lg';
 
 const containerClasses: Record<Variant, string> = {
@@ -15,6 +16,7 @@ const containerClasses: Record<Variant, string> = {
   secondary: 'bg-surface border border-border',
   ghost: 'bg-transparent',
   danger: 'bg-danger',
+  inverse: 'bg-primary-foreground',
 };
 const foreground: Record<Variant, ColorName> = {
   primary: 'primary-foreground',
@@ -22,6 +24,7 @@ const foreground: Record<Variant, ColorName> = {
   secondary: 'text',
   ghost: 'primary',
   danger: 'primary-foreground',
+  inverse: 'primary',
 };
 const sizeClasses: Record<Size, string> = {
   sm: 'h-9 px-3 rounded-md',

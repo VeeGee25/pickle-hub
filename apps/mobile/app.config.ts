@@ -4,6 +4,18 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
  * Dynamic Expo config. Secrets are never read here — only public identifiers.
  * EAS_PROJECT_ID is set after `eas init` (see docs/eas-build.md).
  */
+// Google sign-in on iOS needs the reversed iOS client ID as a URL scheme. The plugin is only
+// added once that ID is configured (docs/google-sign-in.md); Android needs no plugin options.
+const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+const googleSigninPlugin: [string, { iosUrlScheme: string }][] = googleIosClientId
+  ? [
+      [
+        '@react-native-google-signin/google-signin',
+        { iosUrlScheme: `com.googleusercontent.apps.${googleIosClientId.replace('.apps.googleusercontent.com', '')}` },
+      ],
+    ]
+  : [];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Pickle Hub',
@@ -58,6 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         motionUsagePermission: false,
       },
     ],
+    ...googleSigninPlugin,
     'expo-font',
     'expo-secure-store',
     'expo-image',

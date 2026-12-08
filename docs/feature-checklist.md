@@ -53,6 +53,12 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - 🟡 Reports are stored and visible only to moderators; the review queue is in the Phase 5 dashboard.
 - 🟡 Listings from users you blocked still appear in Home and Explore (you just can't contact them). Hiding them from feeds is a possible later improvement.
 
+## Added between Phases 4 and 5
+
+- ✅ Brand: Pickle Hub logo (in-app, app icon, adaptive icon, splash, favicon).
+- ✅ Device location: optional "Use my current location" (approximate, foreground only) and a one-time prompt on Home. See [architecture.md](architecture.md).
+- 🟡 Google sign-in: built and unit-tested, hidden until you create Google OAuth clients and configure Supabase. Not yet tried with a real Google account (needs a real build). See [google-sign-in.md](google-sign-in.md).
+
 ## Phase 5: Admin dashboard ⬜
 
 ## Phase 6: Production preparation ⬜

@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { profileSetupSchema, usernameSchema, type ProfileSetupInput } from '@picklehub/shared';
 import { FormInput } from '@/components/form/FormInput';
 import { Button, Screen, Text } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { signOut } from '@/features/auth/api';
 import { isUsernameAvailable } from '@/features/profile/api';
 import { LocationPicker } from '@/features/profile/components/LocationPicker';
@@ -13,12 +14,19 @@ import { useUpdateMyProfile } from '@/features/profile/hooks';
 import { toUserMessage } from '@/lib/errors';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 
+function nameFromProvider(metadata: Record<string, unknown> | undefined): string {
+  const name = metadata?.full_name ?? metadata?.name;
+  return typeof name === 'string' ? name.trim().slice(0, 50) : '';
+}
+
 export default function ProfileSetupScreen() {
+  const { session } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
   const updateProfile = useUpdateMyProfile();
   const { control, handleSubmit, setError } = useForm<ProfileSetupInput>({
     resolver: zodResolver(profileSetupSchema),
-    defaultValues: { username: '', displayName: '', bio: '' },
+    // Google accounts come with a name; prefill it (the user can change it).
+    defaultValues: { username: '', displayName: nameFromProvider(session?.user.user_metadata), bio: '' },
   });
   const location = useController({ control, name: 'locationId' });
 

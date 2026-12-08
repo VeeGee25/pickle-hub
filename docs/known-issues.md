@@ -31,6 +31,9 @@
 
 - **Device location** finds your city by name: the phone's reverse geocoder (Google on Android, Apple on iOS) returns a place name that's matched to the PSGC list. Some places may not match (for example a barangay or mall name instead of the city); the picker then asks you to search instead. Android declares both approximate and precise location (the library's default), but the app only requests low accuracy. The draft Privacy Policy describes this; have it reviewed.
 
+- **Google sign-in** isn't available in Expo Go and is hidden until configured ([google-sign-in.md](google-sign-in.md)). It hasn't been tried with a real Google account yet. On iOS, App Store rules will also require Sign in with Apple.
+- **Local stack after `supabase link`:** linking can pin local service versions to the hosted project's. A pinned PostgREST version ("v17.1") had no matching Docker image, so `supabase start` failed; deleting `supabase/.temp/rest-version` fixed it. If `supabase start` fails to pull an image after linking, delete the matching file in `supabase/.temp/`.
+
 ## Pending integrations (out of scope for v1, by design)
 
 GCash or Maya checkout, escrow, seller payouts, courier APIs, AI recommendations or descriptions, authenticity verification, paid featured listings, subscriptions, auctions.

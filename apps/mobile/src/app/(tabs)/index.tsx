@@ -14,6 +14,7 @@ import { useLocation, useMyProfile } from '@/features/profile/hooks';
 import { useStartSelling } from '@/features/sell/useStartSelling';
 import { SuspendedNotice } from '@/features/profile/components/SuspendedNotice';
 import { useBrowseLocationStore } from '@/stores/browseLocationStore';
+import { useTheme } from '@/theme/ThemeProvider';
 
 /**
  * The first time Home opens without a chosen browsing location, ask for location
@@ -39,6 +40,7 @@ function useAutoDetectLocationOnce(storedLocationId: string | null, setLocationI
 
 export default function HomeScreen() {
   const { session } = useAuth();
+  const { scheme } = useTheme();
   const profile = useMyProfile();
   const qc = useQueryClient();
   const { startNew } = useStartSelling();
@@ -123,7 +125,14 @@ export default function HomeScreen() {
           <Text tone="inverse" className="opacity-90">
             List it in minutes and sell to players near you.
           </Text>
-          <Button title="Start selling" variant="accent" size="sm" fullWidth={false} onPress={startNew} />
+          <Button
+            title="Start selling"
+            // Lime on the dark green card in light mode; in dark mode the card itself is lime.
+            variant={scheme === 'dark' ? 'inverse' : 'accent'}
+            size="sm"
+            fullWidth={false}
+            onPress={startNew}
+          />
         </Card>
       </View>
 

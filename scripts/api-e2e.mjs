@@ -297,6 +297,11 @@ if (!SERVICE) {
   await doomed.auth.signInWithPassword({ email, password });
   const wrong = await doomed.functions.invoke('delete-account', { body: { password: 'not-it' } });
   check(wrong.error?.context?.status === 403, 'deletion with the wrong password is refused');
+  const noPassword = await doomed.functions.invoke('delete-account', { body: {} });
+  check(
+    noPassword.error?.context?.status === 400,
+    'an account with a password cannot skip it (the Google path is for accounts without one)',
+  );
   const right = await doomed.functions.invoke('delete-account', { body: { password } });
   check(!right.error && right.data?.deleted === true, 'deletion with the right password succeeds');
   const relogin = await createClient(API_URL, ANON, opts).auth.signInWithPassword({ email, password });
