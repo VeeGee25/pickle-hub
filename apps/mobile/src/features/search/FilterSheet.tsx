@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { CONDITION_LABELS, LISTING_CONDITIONS, type ListingCondition } from '@picklehub/shared';
 import { ChipSelect } from '@/components/form/ChipSelect';
-import { Button, Icon, Input, Text } from '@/components/ui';
+import { Button, Icon, Input, ModalSafeArea, Text } from '@/components/ui';
 import { useCategories } from '@/features/catalog/hooks';
 import { useBrands, useCategoryAttributes } from '@/features/listings/hooks';
 import type { SearchParams, SearchSort } from '@/features/listings/types';
@@ -69,7 +68,7 @@ function FilterSheetBody({ value, onApply, onClose }: Omit<FilterSheetProps, 'vi
   const filterableSelects = (attrs.data ?? []).filter((a) => a.is_filterable && a.type === 'select');
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+    <ModalSafeArea className="flex-1 bg-background">
       <View className="flex-row items-center justify-between px-5 py-3">
         <Pressable accessibilityRole="button" accessibilityLabel="Close filters" hitSlop={12} onPress={onClose}>
           <Icon name="close" size={26} />
@@ -178,9 +177,9 @@ function FilterSheetBody({ value, onApply, onClose }: Omit<FilterSheetProps, 'vi
           onChange={(v) => setDraft((d) => ({ ...d, brandIds: v as string[] }))}
         />
       </ScrollView>
-      <View className="border-t border-border px-5 pt-3">
+      <View className="border-t border-border px-5 pb-3 pt-3">
         <Button title="Show results" onPress={apply} disabled={!!priceError} />
       </View>
-    </SafeAreaView>
+    </ModalSafeArea>
   );
 }

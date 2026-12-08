@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Icon, Input, Skeleton, Text } from '@/components/ui';
+import { Button, Icon, Input, ModalSafeArea, Skeleton, Text } from '@/components/ui';
 import { useDetectLocation } from '@/features/location/useDetectLocation';
 import { cn } from '@/lib/cn';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -94,7 +93,7 @@ export function LocationPicker({
       ) : null}
 
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-        <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+        <ModalSafeArea className="flex-1 bg-background">
           <View className="flex-row items-center justify-between px-5 py-3">
             <Text variant="heading">Choose location</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}>
@@ -181,7 +180,7 @@ export function LocationPicker({
               )}
             />
           )}
-        </SafeAreaView>
+        </ModalSafeArea>
       </Modal>
     </View>
   );

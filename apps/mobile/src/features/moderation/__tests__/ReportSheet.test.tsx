@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { ReportSheet } from '../components/ReportSheet';
 
@@ -7,11 +8,15 @@ jest.mock('../hooks', () => ({
   useSubmitReport: () => ({ mutate: mockMutate, isPending: false }),
 }));
 
+const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
+
 async function renderSheet() {
   await render(
-    <ThemeProvider>
-      <ReportSheet visible onClose={jest.fn()} target="listing" targetId="l1" />
-    </ThemeProvider>,
+    <SafeAreaProvider initialMetrics={METRICS}>
+      <ThemeProvider>
+        <ReportSheet visible onClose={jest.fn()} target="listing" targetId="l1" />
+      </ThemeProvider>
+    </SafeAreaProvider>,
   );
 }
 

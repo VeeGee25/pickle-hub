@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
+import { ModalSafeArea } from './ModalSafeArea';
 import { Text } from './Text';
 
 interface SheetProps {
@@ -21,7 +21,7 @@ export function Sheet({ visible, title, onClose, children, footer }: SheetProps)
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {visible ? (
-        <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+        <ModalSafeArea className="flex-1 bg-background">
           <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <View className="flex-row items-center gap-3 px-5 py-3">
               <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}>
@@ -36,7 +36,7 @@ export function Sheet({ visible, title, onClose, children, footer }: SheetProps)
             </ScrollView>
             {footer ? <View className="gap-3 px-5 pb-4 pt-2">{footer}</View> : null}
           </KeyboardAvoidingView>
-        </SafeAreaView>
+        </ModalSafeArea>
       ) : null}
     </Modal>
   );

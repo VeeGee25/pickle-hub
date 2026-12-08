@@ -36,6 +36,13 @@ const toneClasses: Record<Tone, string> = {
   inverse: 'text-primary-foreground',
 };
 
+/**
+ * Matches a text *colour* utility (text-primary-foreground, text-white,
+ * text-danger/80, ...) but not size/alignment ones (text-sm, text-center).
+ */
+const TEXT_COLOR_CLASS =
+  /(?:^|\s)text-(?:background|surface|surface-muted|text|text-muted|border|primary|primary-foreground|accent|accent-foreground|danger|success|warning|info|white|black|transparent)(?:\/\d+)?(?=\s|$)/;
+
 export interface TextProps extends RNTextProps {
   variant?: Variant;
   weight?: Weight;
@@ -43,17 +50,20 @@ export interface TextProps extends RNTextProps {
   className?: string;
 }
 
-export function Text({ variant = 'body', weight, tone = 'default', className, ...props }: TextProps) {
-  return (
-    <RNText
-      maxFontSizeMultiplier={1.6}
-      className={cn(
-        variantClasses[variant],
-        weightClasses[weight ?? defaultWeight[variant]],
-        toneClasses[tone],
-        className,
-      )}
-      {...props}
-    />
+/**
+ * `cn` only joins strings, so two colour classes would be decided by CSS
+ * order, not by which came last. A colour in `className` replaces the tone.
+ */
+export function textClassName(variant: Variant, weight: Weight | undefined, tone: Tone, className?: string): string {
+  const colorOverride = className ? TEXT_COLOR_CLASS.test(className) : false;
+  return cn(
+    variantClasses[variant],
+    weightClasses[weight ?? defaultWeight[variant]],
+    !colorOverride && toneClasses[tone],
+    className,
   );
+}
+
+export function Text({ variant = 'body', weight, tone = 'default', className, ...props }: TextProps) {
+  return <RNText maxFontSizeMultiplier={1.6} className={textClassName(variant, weight, tone, className)} {...props} />;
 }

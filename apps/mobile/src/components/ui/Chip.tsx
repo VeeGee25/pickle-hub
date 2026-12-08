@@ -23,7 +23,7 @@ export function Chip({ label, selected = false, icon, onPress }: ChipProps) {
       )}
     >
       {icon ? <Icon name={icon} size={16} color={selected ? 'primary-foreground' : 'text'} /> : null}
-      <Text variant="label" className={selected ? 'text-primary-foreground' : 'text-text'}>
+      <Text variant="label" tone={selected ? 'inverse' : 'default'}>
         {label}
       </Text>
     </Pressable>

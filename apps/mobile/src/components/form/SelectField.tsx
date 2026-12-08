@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Icon, Input, Text } from '@/components/ui';
+import { Icon, Input, ModalSafeArea, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 export interface SelectOption {
@@ -69,7 +68,7 @@ export function SelectField({
       ) : null}
 
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
-        <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+        <ModalSafeArea className="flex-1 bg-background">
           <View className="flex-row items-center justify-between px-5 py-3">
             <Text variant="heading">{label}</Text>
             <Pressable
@@ -114,7 +113,7 @@ export function SelectField({
               </Pressable>
             )}
           />
-        </SafeAreaView>
+        </ModalSafeArea>
       </Modal>
     </View>
   );
