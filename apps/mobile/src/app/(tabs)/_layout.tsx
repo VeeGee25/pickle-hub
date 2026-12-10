@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, type IconName } from '@/components/ui';
+import { Icon, Text, type IconName } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useUnreadCounts } from '@/features/messaging/hooks';
 import { useStartSelling } from '@/features/sell/useStartSelling';
@@ -20,21 +20,23 @@ function tabIcon(outline: IconName, filled: IconName) {
   return TabIcon;
 }
 
-/** The raised, lime "Sell" action in the middle of the tab bar. */
+/** The compact lime "Sell" action in the middle of the tab bar, sized like its neighbours. */
 function SellTabButton({ onPress, accessibilityState }: BottomTabBarButtonProps) {
   return (
-    <View className="flex-1 items-center">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Sell an item"
-        accessibilityState={accessibilityState}
-        onPress={onPress}
-        hitSlop={8}
-        className="-mt-5 h-14 w-14 items-center justify-center rounded-full border-4 border-background bg-accent active:opacity-85"
-      >
-        <Icon name="add" size={30} color="accent-foreground" />
-      </Pressable>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Sell an item"
+      accessibilityState={accessibilityState}
+      onPress={onPress}
+      className="flex-1 items-center justify-center gap-1 active:opacity-80"
+    >
+      <View className="h-8 w-11 items-center justify-center rounded-md bg-accent">
+        <Icon name="add" size={24} color="accent-foreground" />
+      </View>
+      <Text variant="caption" weight="medium" tone="muted" style={{ fontSize: 12 }}>
+        Sell
+      </Text>
+    </Pressable>
   );
 }
 
@@ -51,12 +53,12 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors['text-muted'],
-        tabBarLabelStyle: { fontFamily: 'Inter_500Medium', fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: 'Inter_500Medium', fontSize: 12 },
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.background,
           borderTopColor: colors.border,
-          height: 60 + insets.bottom,
-          paddingTop: 6,
+          height: 64 + insets.bottom,
+          paddingTop: 8,
         },
       }}
       screenListeners={({ route }) => ({
@@ -84,7 +86,7 @@ export default function TabsLayout() {
         name="inbox"
         options={{
           title: 'Inbox',
-          tabBarIcon: tabIcon('chatbubbles-outline', 'chatbubbles'),
+          tabBarIcon: tabIcon('chatbubble-outline', 'chatbubble'),
           tabBarBadge: session && unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
           tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors['primary-foreground'], fontSize: 11 },
         }}

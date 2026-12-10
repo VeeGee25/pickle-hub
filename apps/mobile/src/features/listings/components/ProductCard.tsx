@@ -16,19 +16,23 @@ interface ProductCardProps {
   showStatus?: boolean;
 }
 
+/** Photo is slightly wider than tall, matching the marketplace grid. */
+const IMAGE_ASPECT = 1.12;
+
 export const ProductCard = memo(function ProductCard({ listing, width, showStatus = false }: ProductCardProps) {
   const uri = listingImageUrl(listing.cover_path);
-  const showBadge = showStatus || listing.status !== 'active';
+  const showStatusBadge = showStatus || listing.status !== 'active';
+  const condition = CONDITION_LABELS[listing.condition];
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${listing.title}, ${formatPHP(listing.price_php)}, ${CONDITION_LABELS[listing.condition]}, ${listing.location_name}`}
+      accessibilityLabel={`${listing.title}, ${formatPHP(listing.price_php)}, ${condition}, ${listing.location_name}`}
       onPress={() => router.push({ pathname: '/listing/[id]', params: { id: listing.id } })}
       style={width ? { width } : undefined}
-      className="overflow-hidden rounded-lg border border-border bg-surface active:opacity-90"
+      className="overflow-hidden rounded-md border border-border bg-surface active:opacity-90"
     >
-      <View className="aspect-square w-full bg-surface-muted">
+      <View className="w-full bg-surface-muted" style={{ aspectRatio: IMAGE_ASPECT }}>
         {uri ? (
           <Image
             source={{ uri }}
@@ -46,25 +50,27 @@ export const ProductCard = memo(function ProductCard({ listing, width, showStatu
         <View className="absolute right-2 top-2">
           <FavoriteButton listingId={listing.id} sellerId={listing.seller_id} />
         </View>
-        {showBadge ? (
+        {showStatusBadge ? (
           <View className="absolute left-2 top-2">
             <StatusBadge status={listing.status} />
           </View>
         ) : null}
+        <View className="absolute bottom-2 left-2 max-w-[80%] rounded-full border border-border bg-background/85 px-2.5 py-1">
+          <Text variant="caption" weight="medium" numberOfLines={1}>
+            {condition}
+          </Text>
+        </View>
       </View>
-      <View className="gap-1 p-2.5">
-        <Text variant="label" numberOfLines={2} className="min-h-10">
+      <View className="gap-1 px-3 pb-3 pt-2.5">
+        <Text weight="semibold" numberOfLines={1}>
           {listing.title}
         </Text>
-        <Text variant="body" weight="bold" tone="primary">
+        <Text variant="heading" weight="bold" tone="primary" numberOfLines={1}>
           {formatPHP(listing.price_php)}
         </Text>
-        <Text variant="caption" tone="muted" numberOfLines={1}>
-          {CONDITION_LABELS[listing.condition]}
-        </Text>
         <View className="flex-row items-center gap-1">
-          <Icon name="location-outline" size={12} color="text-muted" />
-          <Text variant="caption" tone="muted" numberOfLines={1} className="flex-1">
+          <Icon name="location-outline" size={14} color="text-muted" />
+          <Text variant="label" weight="regular" tone="muted" numberOfLines={1} className="flex-1">
             {listing.location_name}
           </Text>
         </View>
@@ -75,12 +81,12 @@ export const ProductCard = memo(function ProductCard({ listing, width, showStatu
 
 export function ProductCardSkeleton() {
   return (
-    <View className="overflow-hidden rounded-lg border border-border bg-surface">
-      <View className="aspect-square w-full bg-surface-muted" />
-      <View className="gap-2 p-2.5">
-        <View className="h-3.5 w-11/12 rounded bg-surface-muted" />
-        <View className="h-4 w-1/2 rounded bg-surface-muted" />
-        <View className="h-3 w-2/3 rounded bg-surface-muted" />
+    <View className="overflow-hidden rounded-md border border-border bg-surface">
+      <View className="w-full bg-surface-muted" style={{ aspectRatio: IMAGE_ASPECT }} />
+      <View className="gap-2 px-3 pb-3 pt-2.5">
+        <View className="h-4 w-11/12 rounded bg-surface-muted" />
+        <View className="h-5 w-1/2 rounded bg-surface-muted" />
+        <View className="h-3.5 w-2/3 rounded bg-surface-muted" />
       </View>
     </View>
   );

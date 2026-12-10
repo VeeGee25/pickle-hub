@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Icon, Logo, Screen, Text } from '@/components/ui';
+import { Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { CategoryGrid } from '@/features/catalog/CategoryGrid';
+import { CategoryList } from '@/features/catalog/CategoryList';
+import { HomeHeader } from '@/features/home/components/HomeHeader';
+import { MarketplaceSearch } from '@/features/home/components/MarketplaceSearch';
+import { RecentlyListedSection } from '@/features/home/components/RecentlyListedSection';
+import { SellerPromoCard } from '@/features/home/components/SellerPromoCard';
 import { ListingRail } from '@/features/listings/components/ListingRail';
 import { useFeed, useNearby, useRecommended } from '@/features/listings/hooks';
 import { useDetectLocation } from '@/features/location/useDetectLocation';
 import { useUnreadCounts } from '@/features/messaging/hooks';
-import { LocationPicker } from '@/features/profile/components/LocationPicker';
 import { useLocation, useMyProfile } from '@/features/profile/hooks';
 import { useStartSelling } from '@/features/sell/useStartSelling';
 import { SuspendedNotice } from '@/features/profile/components/SuspendedNotice';
 import { useBrowseLocationStore } from '@/stores/browseLocationStore';
-import { useTheme } from '@/theme/ThemeProvider';
 
 /**
  * The first time Home opens without a chosen browsing location, ask for location
@@ -40,7 +42,6 @@ function useAutoDetectLocationOnce(storedLocationId: string | null, setLocationI
 
 export default function HomeScreen() {
   const { session } = useAuth();
-  const { scheme } = useTheme();
   const profile = useMyProfile();
   const qc = useQueryClient();
   const { startNew } = useStartSelling();
@@ -60,131 +61,85 @@ export default function HomeScreen() {
   const recommended = useRecommended();
   const unreadNotifications = useUnreadCounts().data?.notifications ?? 0;
 
+  // "Recently listed" shows the newest gear near the shopper (same city, then province) when there
+  // is any, and the newest across the country otherwise. Brand new / Pre-owned below cover the rest.
+  const nearYou = !!locationId && (nearby.data?.length ?? 0) > 0;
+  const latest = nearYou ? nearby : recent;
+  const latestPending = recent.isPending || (!!locationId && nearby.isPending);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['public', 'listings'] }),
+      qc.invalidateQueries({ queryKey: ['public', 'categories'] }),
       qc.invalidateQueries({ queryKey: ['me', 'recommended'] }),
     ]);
     setRefreshing(false);
   }, [qc]);
 
-  const nothingListed = recent.isSuccess && recent.data.length === 0;
+  const browseAll = useCallback(() => router.navigate('/explore'), []);
+  const browseCategory = useCallback(
+    (categoryId: string) => router.navigate({ pathname: '/explore', params: { categoryId } }),
+    [],
+  );
 
   return (
     <Screen
       scroll
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      contentClassName="gap-7 px-0 pt-2"
+      contentClassName="gap-8 px-0 pb-8"
     >
-      <View className="gap-4 px-5">
-        <View className="gap-1">
-          <View className="h-10 flex-row items-center justify-between gap-3">
-            <Logo width={128} />
-            {session ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  unreadNotifications ? `Notifications, ${unreadNotifications} unread` : 'Notifications'
-                }
-                hitSlop={8}
-                onPress={() => router.push('/notifications')}
-                className="h-10 w-10 items-center justify-center"
-              >
-                <Icon name="notifications-outline" size={24} />
-                {unreadNotifications ? (
-                  <View className="absolute right-1 top-1 min-w-4 items-center rounded-full bg-danger px-1">
-                    <Text variant="caption" weight="bold" tone="inverse" style={{ fontSize: 10 }}>
-                      {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                    </Text>
-                  </View>
-                ) : null}
-              </Pressable>
-            ) : null}
-          </View>
-          <LocationPicker variant="chip" value={locationId} onChange={setLocationId} />
-        </View>
-
-        <Pressable
-          accessibilityRole="search"
-          accessibilityLabel="Search pickleball gear"
-          onPress={() => router.navigate('/explore')}
-          className="h-12 flex-row items-center gap-2 rounded-lg border border-border bg-surface px-3 active:opacity-80"
-        >
-          <Icon name="search" size={20} color="text-muted" />
-          <Text tone="muted">Search paddles, shoes, bags…</Text>
-        </Pressable>
-
+      <View className="gap-4 px-4">
+        <HomeHeader
+          locationId={locationId}
+          onLocationChange={setLocationId}
+          showNotifications={!!session}
+          unreadNotifications={unreadNotifications}
+        />
+        <MarketplaceSearch />
         <SuspendedNotice />
-
-        {/* Static promotional content (not data). */}
-        <Card variant="primary" className="gap-3">
-          <Text variant="heading" tone="inverse">
-            Got gear collecting dust?
-          </Text>
-          <Text tone="inverse" className="opacity-90">
-            List it in minutes and sell to players near you.
-          </Text>
-          <Button
-            title="Start selling"
-            // Lime on the dark green card in light mode; in dark mode the card itself is lime.
-            variant={scheme === 'dark' ? 'inverse' : 'accent'}
-            size="sm"
-            fullWidth={false}
-            onPress={startNew}
-          />
-        </Card>
+        <SellerPromoCard onSell={startNew} />
       </View>
 
-      <View className="gap-3 px-5">
-        <Text variant="heading">Shop by category</Text>
-        <CategoryGrid onSelect={(categoryId) => router.navigate({ pathname: '/explore', params: { categoryId } })} />
-      </View>
+      <CategoryList onSelect={browseCategory} />
 
-      <ListingRail
-        title="Recently listed"
-        data={recent.data}
-        isPending={recent.isPending}
-        onSeeAll={() => router.navigate('/explore')}
+      <RecentlyListedSection
+        data={latest.data}
+        isPending={latestPending}
+        isError={latest.isError}
+        onRetry={() => void latest.refetch()}
+        nearYou={nearYou}
+        onViewAll={browseAll}
       />
+
       <ListingRail
         title="Featured"
         subtitle="Picked by the Pickle Hub team"
         data={featured.data}
         isPending={featured.isPending}
+        inset={16}
       />
-      {locationId ? (
-        <ListingRail
-          title="Near you"
-          subtitle={
-            location.data
-              ? `${location.data.name}${location.data.province ? ` and ${location.data.province}` : ''}`
-              : undefined
-          }
-          data={nearby.data}
-          isPending={nearby.isPending}
-        />
-      ) : null}
       {session ? (
         <ListingRail
           title="Recommended for you"
           subtitle="Based on items you saved"
           data={recommended.data}
           isPending={recommended.isPending}
+          inset={16}
         />
       ) : null}
-      <ListingRail title="Brand new" data={brandNew.data} isPending={brandNew.isPending} />
-      <ListingRail title="Pre-owned" data={preOwned.data} isPending={preOwned.isPending} />
-
-      {nothingListed ? (
-        <Card className="mx-5 items-center gap-2 py-6">
-          <Icon name="tennisball-outline" size={32} color="primary" />
-          <Text variant="heading">No listings yet</Text>
-          <Text tone="muted" className="text-center">
-            Be the first to sell your pickleball gear on Pickle Hub.
-          </Text>
-        </Card>
-      ) : null}
+      <ListingRail
+        title="Brand new"
+        data={brandNew.data} isPending={brandNew.isPending}
+        onSeeAll={browseAll}
+        inset={16}
+      />
+      <ListingRail
+        title="Pre-owned"
+        data={preOwned.data} isPending={preOwned.isPending}
+        onSeeAll={browseAll}
+        inset={16}
+      />
     </Screen>
   );
 }

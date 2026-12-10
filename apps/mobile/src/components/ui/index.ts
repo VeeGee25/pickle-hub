@@ -14,3 +14,4 @@ export * from './ModalSafeArea';
 export * from './Sheet';
 export * from './MenuSheet';
 export * from './Logo';
+export * from './PickleballIcon';

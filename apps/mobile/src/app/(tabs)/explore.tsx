@@ -16,11 +16,11 @@ const SUGGESTION_ICON: Record<string, IconName> = {
 };
 
 export default function ExploreScreen() {
-  const params = useLocalSearchParams<{ categoryId?: string; q?: string }>();
+  const params = useLocalSearchParams<{ categoryId?: string; q?: string; filters?: string }>();
   const [text, setText] = useState(params.q ?? '');
   const [focused, setFocused] = useState(false);
   const [filters, setFilters] = useState<Filters>({ categoryId: params.categoryId });
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(!!params.filters);
   const recent = useRecentSearchStore();
   const categories = useCategories();
 
@@ -30,6 +30,12 @@ export default function ExploreScreen() {
   if (params.categoryId !== seenCategoryParam) {
     setSeenCategoryParam(params.categoryId);
     if (params.categoryId) setFilters((f) => ({ ...f, categoryId: params.categoryId, attributes: undefined }));
+  }
+  // Home's filter button passes a new `filters` token each time it should open the sheet.
+  const [seenFiltersParam, setSeenFiltersParam] = useState(params.filters);
+  if (params.filters !== seenFiltersParam) {
+    setSeenFiltersParam(params.filters);
+    if (params.filters) setFiltersOpen(true);
   }
 
   const query = useDebouncedValue(text.trim(), 350);

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
-import { ErrorState, Icon, Skeleton, Text } from '@/components/ui';
-import { categoryIcon } from './categoryIcons';
+import { ErrorState, Skeleton, Text } from '@/components/ui';
+import { CategoryIcon } from './CategoryIcon';
 import { useCategories } from './hooks';
 
 interface CategoryGridProps {
@@ -33,7 +33,7 @@ export function CategoryGrid({ onSelect }: CategoryGridProps) {
           className="w-[23%] items-center gap-2 active:opacity-70"
         >
           <View className="h-14 w-14 items-center justify-center rounded-lg bg-surface-muted">
-            <Icon name={categoryIcon(category.icon)} size={26} color="primary" />
+            <CategoryIcon iconKey={category.icon} size={26} />
           </View>
           <Text variant="caption" weight="medium" numberOfLines={2} className="text-center">
             {category.name}

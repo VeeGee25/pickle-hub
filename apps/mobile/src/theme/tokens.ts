@@ -46,16 +46,17 @@ export const palettes: { light: Palette; dark: Palette } = {
     warning: '#A15C07',
     info: '#1F5FA8',
   },
+  // Layered dark forest greens (no pure black); lime is reserved for actions, prices and icons.
   dark: {
-    background: '#0C1511',
-    surface: '#14211B',
-    'surface-muted': '#1C2C24',
-    text: '#EEF2EA',
-    'text-muted': '#A6B3AA', // 7.6:1 on background
-    border: '#28392F',
-    primary: brand.lime, // lime on dark keeps CTA contrast high
+    background: '#071A13',
+    surface: '#10261D',
+    'surface-muted': '#183428',
+    text: '#F5F7F5',
+    'text-muted': '#A3B5AA', // 8.4:1 on background, 7.4:1 on surface
+    border: '#22402F',
+    primary: '#B9F43B', // lime on dark keeps CTA contrast high
     'primary-foreground': brand.forest,
-    accent: brand.lime,
+    accent: '#B9F43B',
     'accent-foreground': brand.forest,
     danger: '#F97066',
     success: '#47CD89',

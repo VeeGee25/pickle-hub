@@ -55,13 +55,13 @@ export function LocationPicker({
         accessibilityLabel={`Browsing location: ${selected.data ? formatLocation(selected.data) : 'not set'}. Change`}
         onPress={() => setOpen(true)}
         hitSlop={8}
-        className="flex-row items-center gap-1 self-start"
+        className="min-h-11 max-w-full flex-row items-center gap-1.5 self-start active:opacity-70"
       >
-        <Icon name="location" size={16} color="primary" />
-        <Text variant="label" numberOfLines={1}>
+        <Icon name="location" size={18} color="primary" />
+        <Text weight="medium" numberOfLines={1} className="shrink">
           {selected.data ? selected.data.name : 'Set your location'}
         </Text>
-        <Icon name="chevron-down" size={14} color="text-muted" />
+        <Icon name="chevron-down" size={16} color="text-muted" />
       </Pressable>
     ) : null;
 

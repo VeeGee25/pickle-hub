@@ -1,13 +1,14 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 import { cn } from '@/lib/cn';
 
-type Variant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption';
+type Variant = 'display' | 'title' | 'section' | 'heading' | 'body' | 'label' | 'caption';
 type Weight = 'regular' | 'medium' | 'semibold' | 'bold';
 type Tone = 'default' | 'muted' | 'primary' | 'danger' | 'success' | 'inverse';
 
 const variantClasses: Record<Variant, string> = {
   display: 'text-3xl leading-tight',
   title: 'text-2xl leading-tight',
+  section: 'text-xl leading-tight',
   heading: 'text-lg leading-snug',
   body: 'text-base leading-normal',
   label: 'text-sm leading-snug',
@@ -16,6 +17,7 @@ const variantClasses: Record<Variant, string> = {
 const defaultWeight: Record<Variant, Weight> = {
   display: 'bold',
   title: 'bold',
+  section: 'bold',
   heading: 'semibold',
   body: 'regular',
   label: 'medium',
