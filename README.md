@@ -34,14 +34,14 @@ Local test accounts (seed data, local stack only, password `PickleHub123`): `adm
 
 ## Everyday commands
 
-| Command          | What it does                                                         |
-| ---------------- | -------------------------------------------------------------------- |
-| `pnpm typecheck` | TypeScript in every package                                          |
-| `pnpm lint`      | ESLint (mobile and admin)                                            |
-| `pnpm test`      | Vitest (shared, admin) and Jest (mobile)                             |
-| `pnpm db:test`   | pgTAP database and RLS tests (local stack must be running)           |
-| `pnpm db:types`  | Regenerate `packages/shared/src/database.types.ts` after a migration |
-| `pnpm admin`     | Run the admin dashboard on http://localhost:3000                     |
+| Command          | What it does                                                                   |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `pnpm typecheck` | TypeScript in every package                                                    |
+| `pnpm lint`      | ESLint (mobile and admin)                                                      |
+| `pnpm test`      | Vitest (shared, admin) and Jest (mobile)                                       |
+| `pnpm db:test`   | pgTAP database and RLS tests (local stack must be running)                     |
+| `pnpm db:types`  | Regenerate `packages/shared/src/database.types.ts` after a migration           |
+| `pnpm admin`     | Run the admin dashboard on http://localhost:3000 (see docs/admin-dashboard.md) |
 
 ## Documentation
 

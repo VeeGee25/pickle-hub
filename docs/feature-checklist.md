@@ -13,7 +13,7 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - ✅ Five tabs with a raised Sell action; Profile with appearance setting and legal links
 - ✅ Draft Terms, Privacy Policy and Community Guidelines (marked as drafts)
 - ✅ `app.config.ts` (bundle IDs, scheme, permissions, splash), `eas.json` profiles
-- ✅ Admin app scaffold (builds; features in Phase 5)
+- ✅ Admin app scaffold (features added in Phase 5)
 
 ## Phase 2: Core marketplace ✅
 
@@ -38,7 +38,7 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - ✅ Deals: handover method and details (changing them resets confirmations), confirmation by each party, completion when both confirm (listing marked sold), cancel with reason (listing returns to active), report a problem (deal put on hold), and safety tips. My deals screen.
 - ✅ Notifications: written by the server and filtered by preferences; in-app notification centre with unread badge on Home; Notification settings screen with push opt-in and per-category switches.
 - ✅ Push: `send-push` Edge Function triggered from the database through `pg_net`, token registration and cleanup. Verified up to Expo's API; **delivery to a real phone is not yet verified** (needs a development build and an Expo account). See [push-notifications.md](push-notifications.md).
-- ✅ Blocking UI and reviews were added in Phase 4. 🟡 Disputes are recorded and put the deal on hold; admins resolve them in the Phase 5 dashboard.
+- ✅ Blocking UI and reviews were added in Phase 4. ✅ Disputes are recorded and put the deal on hold; the admin closes them in the dashboard (Phase 5).
 
 ## Phase 4: Community and safety ✅
 
@@ -50,7 +50,7 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - ✅ Suspension handling: suspended users see a notice on Home and Profile and get a clear message when they try to sell, chat or make offers. Deleted accounts are signed out.
 - ✅ Help screen (FAQ on buying, selling, offers, deals, safety, reporting and accounts) with links to the draft Terms, Privacy and Guidelines.
 - ✅ Account screen with **Delete account**: password plus typing DELETE. The `delete-account` Edge Function re-checks the password, refuses while deals are open, removes personal data and photos, anonymises the profile ("Deleted user") and soft-deletes the login. See [database.md](database.md#account-deletion).
-- 🟡 Reports are stored and visible only to moderators; the review queue is in the Phase 5 dashboard.
+- ✅ Reports are stored and visible only to moderators; the admin reviews them in the dashboard queue (Phase 5).
 - 🟡 Listings from users you blocked still appear in Home and Explore (you just can't contact them). Hiding them from feeds is a possible later improvement.
 
 ## Added between Phases 4 and 5
@@ -59,6 +59,22 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - ✅ Device location: optional "Use my current location" (approximate, foreground only) and a one-time prompt on Home. See [architecture.md](architecture.md).
 - 🟡 Google sign-in: built and unit-tested, hidden until you create Google OAuth clients and configure Supabase. Not yet tried with a real Google account (needs a real build). See [google-sign-in.md](google-sign-in.md).
 
-## Phase 5: Admin dashboard ⬜
+## Phase 5: Admin dashboard ✅
+
+See [admin-dashboard.md](admin-dashboard.md).
+
+- ✅ Sign-in with email and password; `proxy.ts` refreshes the session, and `requireAdmin()` checks `is_admin()` on every page and action. No service-role key.
+- ✅ Every change goes through an `admin_*` database function that checks `is_admin()`, notifies the people affected and writes the audit log
+- ✅ Overview: live counts, sign-ups per day (30 days), active listings by category
+- ✅ Reports queue and report detail with the reported listing, user, review or chat (reading a chat is audit-logged); reviewing, resolving and dismissing with notes; the reporter is told it was reviewed
+- ✅ Deals and disputes: close as completed (listing sold) or cancelled (listing back on sale); both people are notified
+- ✅ Users: search by username, name, email or id; detail page; suspend (pending offers cancelled, user notified) and restore
+- ✅ Listings: search and filter; feature or unfeature; remove with a reason (blocked while a deal is open); restore to the previous state
+- ✅ Reviews: hide (reviewer notified, rating recalculated) and republish
+- ✅ Catalog: categories, attributes (key and type fixed after creation; delete only when unused) and brands
+- ✅ Audit log viewer with filters
+- ✅ Tests: pgTAP `05_admin.sql` (53 checks), Vitest (40), page smoke test on the local stack
+- ✅ Migration pushed to the hosted project on 2026-12-11. 🟡 The dashboard isn't hosted anywhere yet (it runs locally), and you still need to add your own admin row there (see admin-dashboard.md).
+- 🟡 No one has clicked through the actions in a browser yet; the database rules behind them are tested.
 
 ## Phase 6: Production preparation ⬜

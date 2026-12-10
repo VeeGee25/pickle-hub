@@ -617,7 +617,59 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "append_message":
+            "admin_delete_category_attribute":
+{ Args: { "_id": string }; Returns: undefined
+                           },
+"admin_list_users":
+{ Args: { "_limit"?: number,"_offset"?: number,"_query"?: string,"_status"?: Database["public"]['Enums']["account_status"] }; Returns: {
+              "created_at": string,"display_name": string,"email": string,"id": string,"is_admin": boolean,"last_sign_in_at": string,"listings_count": number,"open_reports": number,"rating_avg": number,"rating_count": number,"status": Database["public"]['Enums']["account_status"],"total_count": number,"username": string
+            }[]
+                           },
+"admin_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_remove_listing":
+{ Args: { "_listing_id": string,"_reason": string }; Returns: undefined
+                           },
+"admin_reported_conversation":
+{ Args: { "_report_id": string }; Returns: {
+              "body": string,"created_at": string,"has_image": boolean,"id": string,"kind": Database["public"]['Enums']["message_kind"],"sender_id": string,"sender_name": string
+            }[]
+                           },
+"admin_require_text":
+{ Args: { "_min": number,"_value": string,"_what": string }; Returns: string
+                           },
+"admin_resolve_transaction":
+{ Args: { "_note": string,"_outcome": Database["public"]['Enums']["transaction_status"],"_transaction_id": string }; Returns: undefined
+                           },
+"admin_restore_listing":
+{ Args: { "_listing_id": string,"_note": string }; Returns: Database["public"]['Enums']["listing_status"]
+                           },
+"admin_save_brand":
+{ Args: { "_id": string,"_is_active": boolean,"_name": string }; Returns: string
+                           },
+"admin_save_category":
+{ Args: { "_icon": string,"_id": string,"_is_active": boolean,"_name": string,"_slug": string,"_sort_order": number }; Returns: string
+                           },
+"admin_save_category_attribute":
+{ Args: { "_category_id": string,"_id": string,"_is_filterable": boolean,"_is_required": boolean,"_key": string,"_label": string,"_max_value": number,"_min_value": number,"_options": Json,"_sort_order": number,"_type": Database["public"]['Enums']["attribute_type"],"_unit": string }; Returns: string
+                           },
+"admin_set_listing_featured":
+{ Args: { "_featured": boolean,"_listing_id": string }; Returns: undefined
+                           },
+"admin_set_review_status":
+{ Args: { "_reason": string,"_review_id": string,"_status": Database["public"]['Enums']["review_status"] }; Returns: undefined
+                           },
+"admin_set_user_status":
+{ Args: { "_reason": string,"_status": Database["public"]['Enums']["account_status"],"_user_id": string }; Returns: undefined
+                           },
+"admin_update_report":
+{ Args: { "_note"?: string,"_report_id": string,"_status": Database["public"]['Enums']["report_status"] }; Returns: undefined
+                           },
+"admin_user_detail":
+{ Args: { "_user_id": string }; Returns: Json
+                           },
+"append_message":
 { Args: { "_body"?: string,"_conversation_id": string,"_image_path"?: string,"_kind": Database["public"]['Enums']["message_kind"],"_offer_id"?: string,"_sender_id": string }; Returns: {
               "body": string | null,
 "conversation_id": string,
@@ -801,6 +853,9 @@ isOneToOne: false
 { Args: { "_platform": string,"_token": string }; Returns: undefined
                            },
 "require_active_user":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"require_admin":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "respond_to_offer":

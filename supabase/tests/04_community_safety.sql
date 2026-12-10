@@ -60,6 +60,11 @@ select is(pg_temp.callable_by('anon'),
   array['escape_like', 'is_active_user', 'is_admin', 'is_moderator', 'search_listings', 'search_suggestions'],
   'guests can call only the public browsing functions');
 select is(pg_temp.callable_by('authenticated'), array[
+  -- Admin RPCs (Phase 5) check is_admin() themselves; see 05_admin.sql.
+  'admin_delete_category_attribute', 'admin_list_users', 'admin_overview', 'admin_remove_listing',
+  'admin_reported_conversation', 'admin_resolve_transaction', 'admin_restore_listing', 'admin_save_brand',
+  'admin_save_category', 'admin_save_category_attribute', 'admin_set_listing_featured', 'admin_set_review_status',
+  'admin_set_user_status', 'admin_update_report', 'admin_user_detail',
   'block_status', 'block_user', 'can_access_message_image', 'cancel_transaction', 'confirm_transaction',
   'dispute_transaction', 'escape_like', 'format_php', 'get_or_create_conversation', 'is_active_user', 'is_admin',
   'is_conversation_participant', 'is_moderator', 'is_username_available', 'list_my_conversations', 'make_offer',

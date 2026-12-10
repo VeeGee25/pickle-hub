@@ -19,9 +19,16 @@
 - **Blocking and reports** are written only through RPCs (no direct inserts), with rate limits on reports. Reports are readable only by the reporter and moderators.
 - **Private chat photos** (signed URLs, participants only).
 
+## Added in Phase 5 (admin dashboard)
+
+- **Admin access is checked by the database, not by the page.** Every admin change goes through an `admin_*` function that runs `require_admin()` first, so calling the API directly as a non-admin gets `42501 Admins only`. The dashboard also checks the session and `is_admin()` on every page and server action (`requireAdmin()`), and the proxy sends signed-out visitors to `/login`.
+- **No service-role key in the dashboard.** It uses the public anon key and the admin's own session, so Row Level Security still applies to every read. Emails are read through `admin_list_users` and `admin_user_detail` (SECURITY DEFINER, admin only), never by exposing `auth.users`.
+- **Private chats** can be read only through a report about them, and every read writes an audit entry.
+- **Every admin action is audit-logged** with the reason, plus the before and after values. Admins can't suspend themselves or another admin.
+
 ## Verified by tests
 
-- pgTAP (`supabase/tests/*.sql`, 164 checks): anonymous access, writing another user's profile, self-assigning admin, writing ratings or status, username rules, RLS on every table, chat privacy, offer and deal rules, review eligibility, report rules, blocking, suspension, deletion, and the function allowlist.
+- pgTAP (`supabase/tests/*.sql`, 217 checks): anonymous access, writing another user's profile, self-assigning admin, writing ratings or status, username rules, RLS on every table, chat privacy, offer and deal rules, review eligibility, report rules, blocking, suspension, deletion, every admin function (non-admins rejected, effects, notifications, audit entries), and the function allowlist.
 - `pnpm test:api`: privilege escalation through the API, chat photo privacy, internal functions not callable, and account deletion through the Edge Function.
 
 ## Before production
