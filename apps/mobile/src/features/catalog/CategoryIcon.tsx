@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { PaddleIcon } from '@/components/ui/PaddleIcon';
 import { PickleballIcon } from '@/components/ui/PickleballIcon';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ColorName } from '@/theme/tokens';
@@ -14,7 +15,8 @@ interface CategoryIconProps {
 /** Decorative, theme-aware category glyph. */
 export function CategoryIcon({ iconKey, size = 28, color = 'primary' }: CategoryIconProps) {
   const { colors } = useTheme();
-  // No icon font ships a pickleball (a tennis ball is the closest), so draw one.
+  // No icon font ships a pickleball or a pickleball paddle, so draw them.
+  if (iconKey === 'paddle') return <PaddleIcon size={size} color={color} />;
   if (iconKey === 'ball') return <PickleballIcon size={size} color={color} />;
   return (
     <MaterialCommunityIcons
