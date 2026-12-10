@@ -2,8 +2,10 @@
 // (`signInWithIdToken`). No Google password ever reaches the app or our database.
 //
 // The library has native code that Expo Go doesn't include, so it's loaded lazily and the
-// feature is off in Expo Go and until the client IDs are configured (docs/google-sign-in.md).
+// feature is off when that native code is missing (Expo Go, or a build made before the
+// library was added) and until the client IDs are configured (docs/google-sign-in.md).
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { TurboModuleRegistry } from 'react-native';
 import type * as GoogleSigninModule from '@react-native-google-signin/google-signin';
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
@@ -14,7 +16,13 @@ let configured = false;
 
 function loadModule(): Module | null {
   if (cached !== undefined) return cached;
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient || !env.googleWebClientId) {
+  if (
+    Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+    !env.googleWebClientId ||
+    // The library looks up its native module as soon as it's loaded and throws if it's
+    // missing, so check first instead of letting that error reach the screen.
+    TurboModuleRegistry.get('RNGoogleSignin') == null
+  ) {
     cached = null;
     return null;
   }

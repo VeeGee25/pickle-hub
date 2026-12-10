@@ -7,6 +7,13 @@ const mockGoogle = {
 };
 let mockExecutionEnvironment = 'standalone';
 let mockWebClientId: string | undefined = 'web.apps.googleusercontent.com';
+let mockHasNativeModule = true;
+
+jest.mock('react-native', () => ({
+  TurboModuleRegistry: {
+    get: (name: string) => (mockHasNativeModule && name === 'RNGoogleSignin' ? {} : null),
+  },
+}));
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
@@ -48,10 +55,23 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockExecutionEnvironment = 'standalone';
   mockWebClientId = 'web.apps.googleusercontent.com';
+  mockHasNativeModule = true;
   mockSignInWithIdToken.mockResolvedValue({ error: null });
 });
 
 describe('Google sign-in availability', () => {
+  it('is off when the app was built without the Google native module', () => {
+    mockHasNativeModule = false;
+    const google = load();
+    expect(google.isGoogleSignInAvailable()).toBe(false);
+  });
+
+  it('signing out never fails without the native module', async () => {
+    mockHasNativeModule = false;
+    await expect(load().signOutOfGoogle()).resolves.toBeUndefined();
+    expect(mockGoogle.signOut).not.toHaveBeenCalled();
+  });
+
   it('is off in Expo Go', () => {
     mockExecutionEnvironment = 'storeClient';
     expect(load().isGoogleSignInAvailable()).toBe(false);
