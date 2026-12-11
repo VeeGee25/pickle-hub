@@ -129,7 +129,8 @@ $$;
 -- 5. Orphaned storage files
 -- =============================================================================
 -- A file is orphaned when nothing points at it: the app closed between uploading a photo
--- and saving the listing or sending the message, or a replaced avatar failed to delete.
+-- and saving the listing or sending the message, a replaced avatar failed to delete, or
+-- a listing photo was removed (its thumbnail goes with it).
 -- Files younger than the grace period are left alone, since they may be mid-save.
 -- Storage refuses DELETE from SQL, so the cleanup-storage Edge Function removes them
 -- through the Storage API; this function only lists them.
@@ -145,7 +146,10 @@ as $$
    where o.bucket_id = _bucket
      and o.created_at < now() - _older_than
      and case _bucket
-           when 'listing-images' then not exists (select 1 from public.listing_images i where i.storage_path = o.name)
+           -- A thumbnail (<seller>/<listing>/thumbs/<file>) is in use while its photo is.
+           when 'listing-images' then not exists (
+             select 1 from public.listing_images i
+              where i.storage_path = o.name or i.storage_path = replace(o.name, '/thumbs/', '/'))
            when 'avatars'        then not exists (select 1 from public.profiles p where p.avatar_path = o.name)
            when 'message-images' then not exists (select 1 from public.messages m where m.image_path = o.name)
            else false

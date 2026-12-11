@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { formatPHP, formatRelativeTime, OFFER_STATUS_LABELS } from '@picklehub/shared';
@@ -16,7 +16,7 @@ const tone = {
   cancelled: 'neutral',
 } as const;
 
-function OfferRow({ offer, side }: { offer: OfferWithListing; side: 'buyer' | 'seller' }) {
+const OfferRow = memo(function OfferRow({ offer, side }: { offer: OfferWithListing; side: 'buyer' | 'seller' }) {
   const other = side === 'buyer' ? offer.seller : offer.buyer;
   const expired = offer.status === 'pending' && new Date(offer.expires_at) <= new Date();
   const status = expired ? 'expired' : offer.status;
@@ -47,7 +47,7 @@ function OfferRow({ offer, side }: { offer: OfferWithListing; side: 'buyer' | 's
       </Text>
     </Pressable>
   );
-}
+});
 
 export default function OffersScreen() {
   const params = useLocalSearchParams<{ side?: string }>();

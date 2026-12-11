@@ -28,6 +28,20 @@ async function compress(asset: ImagePicker.ImagePickerAsset): Promise<DraftImage
   return { key: uuidv4(), uri: result.uri, width: result.width, height: result.height };
 }
 
+/** Short edge of listing thumbnails: sharp on a ~170pt card at 3x density. */
+const THUMB_SHORT_EDGE = 480;
+
+/** A small JPEG copy of a (local) listing photo, for cards and covers. Returns its file URI. */
+export async function makeThumbnail(uri: string, width: number, height: number): Promise<string> {
+  const context = ImageManipulator.manipulate(uri);
+  if (width > THUMB_SHORT_EDGE && height > THUMB_SHORT_EDGE) {
+    context.resize(width <= height ? { width: THUMB_SHORT_EDGE } : { height: THUMB_SHORT_EDGE });
+  }
+  const rendered = await context.renderAsync();
+  const result = await rendered.saveAsync({ compress: 0.7, format: SaveFormat.JPEG });
+  return result.uri;
+}
+
 export async function pickPhotos(source: 'camera' | 'library', remaining: number): Promise<DraftImage[]> {
   if (remaining <= 0) throw new ImageSelectionError(`You can add up to ${LIMITS.imagesMax} photos.`);
 

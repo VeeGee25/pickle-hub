@@ -22,13 +22,22 @@ export function MenuSheet({
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close menu" className="flex-1 justify-end bg-black/40" onPress={onClose}>
-        <SafeAreaView edges={['bottom']} className="rounded-t-2xl bg-surface">
+      <View className="flex-1 justify-end">
+        {/* The backdrop is a sibling, not a parent: a tappable parent would make screen
+            readers treat the whole sheet as one "Close menu" button and hide the actions. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close menu"
+          onPress={onClose}
+          className="absolute inset-0 bg-black/40"
+        />
+        <SafeAreaView edges={['bottom']} className="rounded-t-2xl bg-surface" accessibilityViewIsModal>
           <View className="py-2">
             {actions.map((a) => (
               <Pressable
                 key={a.label}
                 accessibilityRole="button"
+                accessibilityLabel={a.label}
                 onPress={() => {
                   onClose();
                   // iOS can't present another modal (e.g. a report sheet) until this one has closed.
@@ -49,7 +58,7 @@ export function MenuSheet({
             </Pressable>
           </View>
         </SafeAreaView>
-      </Pressable>
+      </View>
     </Modal>
   );
 }

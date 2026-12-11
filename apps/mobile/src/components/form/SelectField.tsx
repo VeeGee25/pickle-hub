@@ -53,7 +53,7 @@ export function SelectField({
         onPress={() => setOpen(true)}
         className={cn(
           'min-h-12 flex-row items-center rounded-lg border bg-surface px-3',
-          error ? 'border-danger' : 'border-border',
+          error ? 'border-danger' : 'border-border-strong',
         )}
       >
         <Text className="flex-1" tone={selected ? 'default' : 'muted'} numberOfLines={1}>

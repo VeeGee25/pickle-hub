@@ -1,13 +1,13 @@
 # Testing
 
-| Layer                                              | Tool                                                                    | Location                              | Run                                    |
-| -------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------- | -------------------------------------- |
-| Database rules (RLS, privileges, business logic)   | pgTAP                                                                   | `supabase/tests/*.sql`                | `pnpm db:test`                         |
-| Shared logic (schemas, formatting, state machines) | Vitest                                                                  | `packages/shared/test`                | `pnpm --filter @picklehub/shared test` |
-| Mobile units and components                        | Jest (`jest-expo`) and React Native Testing Library 14 (async `render`) | `apps/mobile/src/**/__tests__`        | `pnpm --filter @picklehub/mobile test` |
-| API end-to-end (local stack only)                  | Node + supabase-js, signs in as the dev seed accounts                   | `scripts/api-e2e.mjs`                 | `pnpm db:reset` then `pnpm test:api`   |
-| Admin                                              | Vitest                                                                  | `apps/admin`                          | `pnpm --filter @picklehub/admin test`  |
-| End-to-end                                         | Maestro (Android emulator)                                              | `apps/mobile/.maestro` (later phases) | —                                      |
+| Layer                                              | Tool                                                                    | Location                       | Run                                    |
+| -------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------ | -------------------------------------- |
+| Database rules (RLS, privileges, business logic)   | pgTAP                                                                   | `supabase/tests/*.sql`         | `pnpm db:test`                         |
+| Shared logic (schemas, formatting, state machines) | Vitest                                                                  | `packages/shared/test`         | `pnpm --filter @picklehub/shared test` |
+| Mobile units and components                        | Jest (`jest-expo`) and React Native Testing Library 14 (async `render`) | `apps/mobile/src/**/__tests__` | `pnpm --filter @picklehub/mobile test` |
+| API end-to-end (local stack only)                  | Node + supabase-js, signs in as the dev seed accounts                   | `scripts/api-e2e.mjs`          | `pnpm db:reset` then `pnpm test:api`   |
+| Admin                                              | Vitest                                                                  | `apps/admin`                   | `pnpm --filter @picklehub/admin test`  |
+| Mobile end-to-end (local stack only)               | Maestro on an Android emulator with Expo Go                             | `apps/mobile/.maestro`         | `pnpm e2e:metro`, then `pnpm e2e`      |
 
 Static checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm --filter @picklehub/mobile doctor` (expo-doctor).
 
@@ -19,6 +19,34 @@ Static checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm --filte
 - **Database checks:** starts a throwaway local Supabase stack inside the runner (which applies every migration and the seed), then runs the pgTAP tests, `supabase db lint --fail-on warning` and the security advisor (`--fail-on warn`).
 
 It uses no secrets and never touches the hosted project. The API end-to-end script and Maestro aren't in CI yet; run them locally.
+
+## Mobile E2E (Maestro)
+
+Six flows in [`apps/mobile/.maestro`](../apps/mobile/.maestro) drive the real app in Expo Go on an Android emulator against the **local** Supabase stack:
+
+| Flow                | What it proves                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `01-guest-browse`   | A guest sees Home rails and listing details; "Chat with seller" sends them to sign in.                                 |
+| `02-sign-up`        | Email sign-up, the 6-digit code (read from the local Mailpit inbox), profile setup with a city.                        |
+| `03-search-filters` | Search suggestions, the category and condition filters, Clear all.                                                     |
+| `04-create-listing` | The seed seller lists a paddle: gallery photo, details, specs, price, preview, publish (photo and thumbnail uploaded). |
+| `05-deal-loop`      | Buyer messages and offers, seller accepts and confirms, buyer confirms (listing sold) and leaves a review.             |
+| `06-suspension`     | A suspended buyer gets the "Account suspended" pop-up on Sell, Chat with seller and Edit profile; nothing opens.       |
+
+**One-time setup**
+
+1. Android Studio with an emulator (any recent Pixel image). Start it, then run `pnpm android` once so Expo Go gets installed.
+2. Maestro: see https://docs.maestro.dev/getting-started/installing-maestro (on Windows, unzip the release into `%USERPROFILE%\.maestro`). It needs Java; the runner falls back to the JDK that ships with Android Studio when `JAVA_HOME` isn't set.
+
+**Each run**
+
+1. `pnpm db:start` (and `pnpm db:reset` for clean seed data; the flows also work on a used database).
+2. `pnpm e2e:metro` in its own terminal. It starts Metro with the app pointed at the local stack, whatever `apps/mobile/.env` says.
+3. `pnpm e2e` runs every flow in order. `pnpm e2e 03-search-filters.yaml` runs one; `pnpm e2e --large-text` runs them at Android's largest font size and restores the setting afterwards.
+
+The runner ([`scripts/e2e-mobile.mjs`](../scripts/e2e-mobile.mjs)) refuses any non-local Supabase URL, forwards Metro and the API into the emulator with `adb reverse`, puts a test photo in the emulator's gallery, grants Expo Go's permissions, and passes `RUN_ID` (unique listing titles, so reruns don't clash) plus the local API URL and anon key. `06-suspension` suspends and restores the seed buyer through `admin_set_user_status`, signed in as the seed admin, the same path the admin dashboard uses; it restores the buyer even when a step fails. Screenshots and logs go to `apps/mobile/.maestro/output/` (git-ignored).
+
+**Writing flows:** target visible text and accessibility labels (the app has no `testID`s). Inputs share their name with their label, so `subflows/fill-field.yaml` taps the second match. Avoid `pressKey: Enter` and `hideKeyboard` on the Explore screen. Both send key events, which take Android out of touch mode; Android then gives focus back to the search field and its suggestion list covers the results. Real users on the on-screen keyboard don't see this.
 
 ## Phase 1 results (2026-12-07)
 
@@ -115,3 +143,48 @@ Horizontal scrollers now bounce at both ends too: the Home category row, the lis
   3. Tapping a category tile or a product card still opens it, also right after a stretch.
   4. Listing details gallery: swiping still moves one photo per page and the "1 / N" counter updates. Swiping past the first or last photo stretches and snaps back to that photo. A single photo also bounces.
   5. Listing preview (sell flow): the photo strip bounces at both ends.
+
+## Phase 6b results (2026-12-11): performance
+
+Measured with `EXPLAIN ANALYZE` on the local stack loaded with synthetic data (5,000 users, 50,000 listings with 150,000 photos, 20,000 chats, 800,000 messages, 100,000 notifications), as a guest or as the seed buyer. Times are execution times on a developer laptop; the hosted database will differ, but the plans are what matter.
+
+| Query                                   | Before    | After  |
+| --------------------------------------- | --------- | ------ |
+| Home: recent / brand new / pre-owned    | 44–110 ms | ~2 ms  |
+| Similar items                           | 15 ms     | 2.6 ms |
+| Search with text                        | 1,070 ms  | 18 ms  |
+| Search, newest, no filters              | 550 ms    | 1.7 ms |
+| Search, category + price range by price | 205 ms    | 2.1 ms |
+| Search, page 50 (offset 980)            | 425 ms    | 9 ms   |
+| Search suggestions                      | 79 ms     | ~35 ms |
+| Recommendations                         | 680 ms    | 8 ms   |
+| Inbox (300 chats)                       | 102 ms    | 10 ms  |
+| Unread badge counts                     | 150 ms    | 7 ms   |
+
+Chat pages, notifications, favorites, a seller's listings, offers and deal lookups were already under 1 ms. See [database.md](database.md#performance-phase-6b) for why.
+
+- pgTAP: 253 passed (19 new in `07_performance.sql`): the new indexes; search returns the same public set as the `listing_cards` view; drafts and suspended sellers' listings never appear in search, suggestions or recommendations; guests can't call recommendations; the inbox and badge counts only cover the caller's own chats. `06_security_hardening.sql` also covers thumbnails now.
+- `pnpm test:api`: all checks passed.
+- Mobile: 64 tests passed, including the thumbnail step of the save pipeline (a failed thumbnail never fails the save). Thumbnail upload and removal were also checked against local Storage.
+- **Test setup fix:** the rubber-band scrolling commit (`BouncyScrollView`) made 4 component test suites fail, because Jest couldn't load Gesture Handler and Reanimated. `jest.setup.js` now uses Gesture Handler's own Jest mocks and a fuller Reanimated/Worklets stand-in.
+- Not yet done: checking scrolling and image loading on a real device.
+
+## Phase 6c results (2026-12-11): accessibility
+
+Details and conventions are in [accessibility.md](accessibility.md).
+
+- **Contrast:** every text colour on every background, in both themes, computed with the WCAG formula. All passed 4.5:1 except light-mode warning badges (4.0:1), fixed by darkening `warning`. Control outlines were 1.3–1.6:1; a new `border-strong` token (3:1 or more) is now used for text fields, dropdowns, code boxes, switches and the Home search bar.
+- **Screen readers:** a scan of every tappable element found all of them with a role and a label, except two. The menu sheet's backdrop wrapped the whole sheet, so VoiceOver would have read it as a single "Close menu" button and hidden the actions; it's now a sibling and the sheet is modal. The code entry now has a role and reads the digits entered. Section titles are now announced as headings.
+- **Touch targets:** five controls under 44pt had no extended touch area (Explore's filter button, the Appearance switcher, small buttons and two text links); all now use `hitSlop`.
+- Mobile: 67 tests passed (3 new in `Accessibility.test.tsx`). Typecheck and lint pass.
+- Not yet done: TalkBack/VoiceOver on a device, and screens at the largest font size (planned with Maestro screenshots in 6d).
+
+## Phase 6d results (2026-12-11): Maestro end-to-end
+
+Run on an Android emulator (Android 17, 1080×2400) in Expo Go against the local stack.
+
+- **All 6 flows pass** in one run from a fresh `pnpm db:reset` (about 21 minutes). The created listing's photo and thumbnail were checked in Storage, and the deal loop's result in the database (listing sold, deal completed at ₱4,000, 5-star review stored).
+- **Bug found and fixed: sheet buttons hidden behind the keyboard (Android).** In every sheet with a text field (make offer, counteroffer, cancel or report a deal, review, dropdown and location search), the keyboard was compensated twice, so "Send offer" and similar buttons were hidden while typing. `ModalSafeArea` now drops its bottom padding while the keyboard is open. Covered by a new test (`ModalSafeArea.test.tsx`), and checked on the emulator.
+- **Large text (Android font size 2.0):** flows 01, 03 and 06 pass. Fixed: bottom tab labels were cut off ("Explo..", "Profil..") and ran into the gesture bar; they're now capped at 1.3× so all five fit. Still cosmetic at this size: category tiles truncate ("Padd.."), and "Browse categories" touches its "View all" link. Everything stays usable.
+- Mobile: 68 tests pass (15 suites). Typecheck, lint and formatting pass.
+- Not done: iOS (Maestro needs a Mac for the simulator), TalkBack or VoiceOver, and a physical phone.

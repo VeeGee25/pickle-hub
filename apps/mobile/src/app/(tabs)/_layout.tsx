@@ -1,4 +1,4 @@
-import { Pressable, View, type ColorValue } from 'react-native';
+import { Pressable, Text as RNText, View, type ColorValue } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Tabs, type BottomTabBarButtonProps } from 'expo-router/js-tabs';
@@ -53,7 +53,16 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors['text-muted'],
-        tabBarLabelStyle: { fontFamily: 'Inter_500Medium', fontSize: 12 },
+        // Labels grow with the system font size, capped so all five still fit the bar.
+        tabBarLabel: ({ color, children }) => (
+          <RNText
+            maxFontSizeMultiplier={1.3}
+            numberOfLines={1}
+            style={{ color, fontFamily: 'Inter_500Medium', fontSize: 12 }}
+          >
+            {children}
+          </RNText>
+        ),
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopColor: colors.border,

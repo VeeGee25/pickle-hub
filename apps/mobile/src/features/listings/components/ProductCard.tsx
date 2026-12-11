@@ -1,13 +1,12 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CONDITION_LABELS, formatPHP } from '@picklehub/shared';
 import { Icon, Text } from '@/components/ui';
 import { FavoriteButton } from '@/features/favorites/FavoriteButton';
-import { listingImageUrl } from '@/lib/storage';
 import type { ListingCard } from '../types';
 import { StatusBadge } from './ListingBadges';
+import { ListingThumbnail } from './ListingThumbnail';
 
 interface ProductCardProps {
   listing: ListingCard;
@@ -20,7 +19,6 @@ interface ProductCardProps {
 const IMAGE_ASPECT = 1.12;
 
 export const ProductCard = memo(function ProductCard({ listing, width, showStatus = false }: ProductCardProps) {
-  const uri = listingImageUrl(listing.cover_path);
   const showStatusBadge = showStatus || listing.status !== 'active';
   const condition = CONDITION_LABELS[listing.condition];
 
@@ -33,9 +31,9 @@ export const ProductCard = memo(function ProductCard({ listing, width, showStatu
       className="overflow-hidden rounded-md border border-border bg-surface active:opacity-90"
     >
       <View className="w-full bg-surface-muted" style={{ aspectRatio: IMAGE_ASPECT }}>
-        {uri ? (
-          <Image
-            source={{ uri }}
+        {listing.cover_path ? (
+          <ListingThumbnail
+            path={listing.cover_path}
             style={{ flex: 1 }}
             contentFit="cover"
             cachePolicy="memory-disk"

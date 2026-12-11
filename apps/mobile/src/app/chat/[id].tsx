@@ -29,6 +29,7 @@ import {
 import { useAuth } from '@/features/auth/AuthProvider';
 import { showSuspendedAlert, useIsSuspended, useRequireActive } from '@/features/auth/useRequireActive';
 import { StatusBadge } from '@/features/listings/components/ListingBadges';
+import { ListingThumbnail } from '@/features/listings/components/ListingThumbnail';
 import { MessageBubble } from '@/features/messaging/components/MessageBubble';
 import {
   newTempId,
@@ -49,7 +50,7 @@ import { useConversationOffers, useMakeOffer, useRespondToOffer } from '@/featur
 import { ImageSelectionError, pickPhotos } from '@/features/sell/images';
 import { useConversationTransaction } from '@/features/transactions/hooks';
 import { toUserMessage } from '@/lib/errors';
-import { avatarUrl, listingImageUrl } from '@/lib/storage';
+import { avatarUrl } from '@/lib/storage';
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -341,7 +342,7 @@ export default function ChatScreen() {
             >
               <View className="h-12 w-12 overflow-hidden rounded-md bg-surface-muted">
                 {c.listing.cover_path ? (
-                  <Image source={{ uri: listingImageUrl(c.listing.cover_path)! }} style={{ width: 48, height: 48 }} />
+                  <ListingThumbnail path={c.listing.cover_path} style={{ width: 48, height: 48 }} />
                 ) : null}
               </View>
               <View className="flex-1">

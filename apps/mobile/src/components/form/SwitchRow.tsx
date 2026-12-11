@@ -25,7 +25,7 @@ export function SwitchRow({ label, description, value, onChange }: SwitchRowProp
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: colors.primary, false: colors.border }}
+        trackColor={{ true: colors.primary, false: colors['border-strong'] }}
         thumbColor={colors.surface}
       />
     </View>

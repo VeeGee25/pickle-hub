@@ -67,7 +67,7 @@ export default function HelpScreen() {
         <Text variant="label" tone="muted">
           What you can sell and how to treat other players.
         </Text>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/legal/guidelines')}>
+        <Pressable accessibilityRole="link" hitSlop={12} onPress={() => router.push('/legal/guidelines')}>
           <Text variant="label" tone="primary">
             Read the guidelines
           </Text>

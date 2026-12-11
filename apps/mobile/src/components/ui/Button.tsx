@@ -67,6 +67,8 @@ export function Button({
       accessibilityLabel={title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
+      // Small buttons are 36pt tall; extend the touch area to 44pt.
+      hitSlop={size === 'sm' ? 4 : undefined}
       onPress={(e) => {
         void Haptics.selectionAsync();
         onPress?.(e);

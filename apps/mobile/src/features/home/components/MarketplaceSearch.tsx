@@ -8,7 +8,7 @@ import { Icon, Text } from '@/components/ui';
  */
 export function MarketplaceSearch() {
   return (
-    <View className="h-12 flex-row items-center rounded-md border border-border bg-surface">
+    <View className="h-12 flex-row items-center rounded-md border border-border-strong bg-surface">
       <Pressable
         accessibilityRole="search"
         accessibilityLabel="Search pickleball gear"

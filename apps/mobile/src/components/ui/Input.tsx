@@ -46,7 +46,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input(
       <View
         className={cn(
           'min-h-12 flex-row items-center rounded-lg border bg-surface px-3',
-          error ? 'border-danger' : focused ? 'border-primary' : 'border-border',
+          error ? 'border-danger' : focused ? 'border-primary' : 'border-border-strong',
           !editable && 'opacity-60',
         )}
       >

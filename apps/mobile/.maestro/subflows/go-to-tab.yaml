@@ -1,0 +1,16 @@
+# Taps a bottom tab by name. Param: TAB (Home, Explore, Inbox, Profile).
+# Goes back first while a pushed screen (chat, listing, deal) hides the tab bar.
+# The tab bar is drawn after the screen, so its label is the last match
+# (a screen may show the same word as its own title).
+appId: host.exp.exponent
+---
+- repeat:
+    while:
+      notVisible: 'Inbox'
+    times: 5
+    commands:
+      - back
+      - waitForAnimationToEnd
+- tapOn:
+    text: ${TAB}
+    index: -1

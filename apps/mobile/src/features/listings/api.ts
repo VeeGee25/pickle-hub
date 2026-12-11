@@ -1,3 +1,4 @@
+import { listingThumbPath } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import type { Brand, CategoryAttribute, ListingCard, ListingDetail, ListingStatus, SearchParams } from './types';
 
@@ -159,7 +160,7 @@ export async function deleteDraft(listing: Pick<ListingDetail, 'id' | 'images'>)
   const { error } = await supabase.from('listings').delete().eq('id', listing.id).eq('status', 'draft');
   if (error) throw error;
   const paths = listing.images.map((i) => i.storage_path);
-  if (paths.length) await supabase.storage.from('listing-images').remove(paths);
+  if (paths.length) await supabase.storage.from('listing-images').remove([...paths, ...paths.map(listingThumbPath)]);
 }
 
 /** A seller's public listings (active first, then reserved and sold) for their profile page. */

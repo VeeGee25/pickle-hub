@@ -1,0 +1,90 @@
+# The seed seller lists a paddle: photo from the gallery, details, specs,
+# price, preview, publish. The title carries RUN_ID (set by `pnpm e2e`, or
+# `-e RUN_ID=...` when running one flow) so reruns don't clash; 05-deal-loop
+# buys this listing.
+appId: host.exp.exponent
+name: Create and publish a listing
+tags: [seller]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: seller@picklehub.test
+- tapOn: 'Sell an item'
+- runFlow:
+    when:
+      visible: 'Continue your listing?'
+    commands:
+      - tapOn: 'Start new'
+
+# 1. Photos
+- extendedWaitUntil:
+    visible: 'Add photos'
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: 'Gallery'
+- runFlow: subflows/pick-gallery-photo.yaml
+- extendedWaitUntil:
+    visible: 'Photo 1'
+    timeout: 15000
+- tapOn: 'Next'
+
+# 2. Details
+- extendedWaitUntil:
+    visible: 'Item details'
+    timeout: 10000
+- tapOn: 'Paddles'
+- takeScreenshot: screenshots/04-details
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Title
+      VALUE: E2E paddle ${RUN_ID}
+- hideKeyboard
+- scrollUntilVisible:
+    element: 'Good'
+    direction: DOWN
+- tapOn: 'Good'
+- scrollUntilVisible:
+    element: 'Description'
+    direction: DOWN
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Description
+      VALUE: Automated test listing. Light use, no edge chips.
+- hideKeyboard
+- tapOn: 'Next'
+
+# 3. Specs (all optional for paddles)
+- extendedWaitUntil:
+    visible: 'Specifications'
+    timeout: 10000
+- tapOn: 'Next'
+
+# 4. Price and handover (location defaults to the seller's city)
+- extendedWaitUntil:
+    visible: 'Price and handover'
+    timeout: 10000
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Price \(₱\)
+      VALUE: '4500'
+- hideKeyboard
+- takeScreenshot: screenshots/04-pricing
+- tapOn: 'Next'
+
+# 5. Preview and publish
+- extendedWaitUntil:
+    visible: 'Publish listing'
+    timeout: 10000
+- assertVisible: 'E2E paddle ${RUN_ID}'
+- takeScreenshot: screenshots/04-preview
+- tapOn: 'Publish listing'
+- extendedWaitUntil:
+    visible: 'Manage listing'
+    timeout: 60000
+- assertVisible: 'E2E paddle ${RUN_ID}'
+- assertVisible: '₱4,500'

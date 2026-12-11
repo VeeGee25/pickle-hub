@@ -1,0 +1,84 @@
+# A new player signs up with email, verifies the 6-digit code from the local
+# Mailpit inbox, and finishes profile setup.
+appId: host.exp.exponent
+name: Sign up with email and verify
+tags: [auth]
+---
+- evalScript: ${output.email = 'e2e_' + Date.now() + '@picklehub.test'}
+- evalScript: ${output.username = 'e2e_' + Date.now().toString(36)}
+- runFlow: subflows/open-app.yaml
+- runFlow: subflows/sign-out.yaml
+- tapOn: 'Sign in or create account'
+- scrollUntilVisible:
+    element: 'Create an account'
+    direction: DOWN
+- tapOn: 'Create an account'
+- extendedWaitUntil:
+    visible: 'Confirm password'
+    timeout: 10000
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Email
+      VALUE: ${output.email}
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Password
+      VALUE: E2ePassword123
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Confirm password
+      VALUE: E2ePassword123
+- hideKeyboard
+- tapOn:
+    text: 'I agree to the.*'
+    point: '5%,50%'
+- tapOn: 'Create account'
+- extendedWaitUntil:
+    visible: 'Verify email'
+    timeout: 20000
+- runScript:
+    file: scripts/get-otp.js
+    env:
+      EMAIL: ${output.email}
+- tapOn: 'Verification code.*'
+- inputText: ${output.otp}
+- hideKeyboard
+- tapOn: 'Verify email'
+- extendedWaitUntil:
+    visible: 'Display name'
+    timeout: 20000
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Username
+      VALUE: ${output.username}
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Display name
+      VALUE: E2E Player
+- hideKeyboard
+- tapOn: 'City or municipality: not selected'
+- tapOn: 'Search city or municipality'
+- inputText: 'Quezon City'
+# The typed text matches "Quezon City" too, so tap the result row by its region line.
+- extendedWaitUntil:
+    visible: 'NCR'
+    timeout: 10000
+- tapOn: 'NCR'
+- extendedWaitUntil:
+    visible: 'City or municipality: Quezon City.*'
+    timeout: 10000
+- tapOn: 'Continue'
+- extendedWaitUntil:
+    visible: 'Recently listed'
+    timeout: 20000
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Profile
+- assertVisible: 'E2E Player'
+- takeScreenshot: screenshots/02-new-profile

@@ -18,8 +18,12 @@ export function CodeInput({ value, onChange, length = 6, error = false }: CodeIn
   return (
     <Pressable
       onPress={() => inputRef.current?.focus()}
+      accessibilityRole="button"
       accessibilityLabel="Verification code"
-      accessibilityHint={`Enter the ${length}-digit code`}
+      accessibilityValue={{
+        text: digits.length ? `${digits.join(' ')}, ${digits.length} of ${length} digits` : 'Empty',
+      }}
+      accessibilityHint={`Double tap to enter the ${length}-digit code`}
     >
       <View className="flex-row justify-between gap-2">
         {Array.from({ length }, (_, i) => (
@@ -27,7 +31,7 @@ export function CodeInput({ value, onChange, length = 6, error = false }: CodeIn
             key={i}
             className={cn(
               'h-14 flex-1 items-center justify-center rounded-lg border bg-surface',
-              error ? 'border-danger' : i === digits.length ? 'border-primary' : 'border-border',
+              error ? 'border-danger' : i === digits.length ? 'border-primary' : 'border-border-strong',
             )}
           >
             <Text variant="title">{digits[i] ?? ''}</Text>

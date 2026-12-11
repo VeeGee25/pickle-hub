@@ -78,6 +78,7 @@ export default function ExploreScreen() {
             accessibilityRole="button"
             accessibilityLabel={`Filters${activeCount ? `, ${activeCount} active` : ''}`}
             onPress={() => setFiltersOpen(true)}
+            hitSlop={4}
             className="h-9 flex-row items-center gap-1.5 rounded-full border border-border bg-surface px-3.5"
           >
             <Icon name="options-outline" size={16} />

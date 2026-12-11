@@ -1,0 +1,8 @@
+# Types into a labelled input. Params: FIELD (the label), VALUE.
+# The label text and the input itself share the name; the input is the second match.
+appId: host.exp.exponent
+---
+- tapOn:
+    text: ${FIELD}
+    index: 1
+- inputText: ${VALUE}

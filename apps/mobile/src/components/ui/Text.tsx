@@ -66,6 +66,16 @@ export function textClassName(variant: Variant, weight: Weight | undefined, tone
   );
 }
 
+/** Section titles are announced as headings, so screen-reader users can jump between them. */
+const HEADING_VARIANTS = new Set<Variant>(['title', 'section', 'heading']);
+
 export function Text({ variant = 'body', weight, tone = 'default', className, ...props }: TextProps) {
-  return <RNText maxFontSizeMultiplier={1.6} className={textClassName(variant, weight, tone, className)} {...props} />;
+  return (
+    <RNText
+      maxFontSizeMultiplier={1.6}
+      accessibilityRole={HEADING_VARIANTS.has(variant) ? 'header' : undefined}
+      className={textClassName(variant, weight, tone, className)}
+      {...props}
+    />
+  );
 }

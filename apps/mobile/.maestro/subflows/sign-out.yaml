@@ -1,0 +1,27 @@
+# Signs out if someone is signed in. Leaves the app on the Profile tab as a guest.
+appId: host.exp.exponent
+---
+- runFlow:
+    file: go-to-tab.yaml
+    env:
+      TAB: Profile
+# Wait for the tab to show either state before deciding which one it is.
+- extendedWaitUntil:
+    visible: 'Join Pickle Hub|Edit profile'
+    timeout: 15000
+- runFlow:
+    when:
+      visible: 'Edit profile'
+    commands:
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+      - tapOn: 'Sign out'
+      - runFlow:
+          file: confirm-dialog.yaml
+          env:
+            MESSAGE: 'You can sign back in anytime.'
+            BUTTON: Sign out
+      - extendedWaitUntil:
+          visible: 'Join Pickle Hub'
+          timeout: 15000

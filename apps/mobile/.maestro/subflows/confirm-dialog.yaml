@@ -1,0 +1,11 @@
+# Taps a button in a native alert. Params: BUTTON (button text), MESSAGE (a
+# regex for the alert's message, so the tap can't hit a same-named button on
+# the screen behind). Android may render button text in capitals.
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: ${MESSAGE}
+    timeout: 10000
+- tapOn:
+    text: (?i)${BUTTON}
+    below: ${MESSAGE}

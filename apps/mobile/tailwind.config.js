@@ -6,6 +6,7 @@ const colorNames = [
   'text',
   'text-muted',
   'border',
+  'border-strong',
   'primary',
   'primary-foreground',
   'accent',

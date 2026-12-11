@@ -1,9 +1,11 @@
 import { listingDetailsSchema, listingPricingSchema } from '@picklehub/shared';
 import { File } from 'expo-file-system';
 import { publishListing } from '@/features/listings/api';
+import { listingThumbPath } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import { uuidv4 } from '@/lib/uuid';
 import { useListingDraftStore, type ListingDraft } from './draftStore';
+import { makeThumbnail } from './images';
 
 export class DraftValidationError extends Error {}
 
@@ -42,6 +44,22 @@ function toRow(d: ListingDraft) {
     location_id: v.locationId,
     delivery_options: v.deliveryOptions,
   };
+}
+
+/**
+ * Best effort: a missing thumbnail only means cards load the full photo instead
+ * (ListingThumbnail falls back), so a failure here never fails the save.
+ */
+async function uploadThumbnail(path: string, uri: string, width: number, height: number) {
+  try {
+    const thumbUri = await makeThumbnail(uri, width, height);
+    const bytes = await new File(thumbUri).arrayBuffer();
+    await supabase.storage
+      .from('listing-images')
+      .upload(listingThumbPath(path), bytes, { contentType: 'image/jpeg', upsert: false });
+  } catch {
+    // Ignored on purpose; see above.
+  }
 }
 
 /**
@@ -84,6 +102,7 @@ export async function saveListing({ publish }: { publish: boolean }): Promise<st
       .from('listing-images')
       .upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
     if (error) throw error;
+    await uploadThumbnail(path, image.uri, image.width, image.height);
     // Record progress immediately (never mutate store objects in place).
     const current = useListingDraftStore.getState().images;
     store.update({ images: current.map((i) => (i.key === image.key ? { ...i, path } : i)) });
@@ -96,7 +115,9 @@ export async function saveListing({ publish }: { publish: boolean }): Promise<st
     _images: ordered.map((i) => ({ path: i.path, width: i.width || null, height: i.height || null })),
   });
   if (syncError) throw syncError;
-  if (removed?.length) await supabase.storage.from('listing-images').remove(removed);
+  if (removed?.length) {
+    await supabase.storage.from('listing-images').remove([...removed, ...removed.map(listingThumbPath)]);
+  }
 
   // 4. Go live.
   const status = useListingDraftStore.getState().listingStatus;

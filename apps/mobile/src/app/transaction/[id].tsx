@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   availableTransactionActions,
@@ -25,7 +24,8 @@ import {
 } from '@/features/transactions/hooks';
 import { cn } from '@/lib/cn';
 import { toUserMessage } from '@/lib/errors';
-import { avatarUrl, listingImageUrl } from '@/lib/storage';
+import { ListingThumbnail } from '@/features/listings/components/ListingThumbnail';
+import { avatarUrl } from '@/lib/storage';
 
 const statusTone = {
   reserved: 'warning',
@@ -124,7 +124,7 @@ export default function TransactionScreen() {
         className="flex-row items-center gap-3"
       >
         <View className="h-16 w-16 overflow-hidden rounded-lg bg-surface-muted">
-          {cover ? <Image source={{ uri: listingImageUrl(cover)! }} style={{ width: 64, height: 64 }} /> : null}
+          {cover ? <ListingThumbnail path={cover} style={{ width: 64, height: 64 }} /> : null}
         </View>
         <View className="flex-1 gap-1">
           <Text weight="semibold" numberOfLines={2}>

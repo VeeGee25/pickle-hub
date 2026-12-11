@@ -1,0 +1,8 @@
+# Workspace config for `maestro test apps/mobile/.maestro`: only the numbered
+# flows are top-level tests; subflows/ holds shared steps.
+# Prefer `pnpm e2e` (scripts/e2e-mobile.mjs), which also prepares the emulator
+# and passes RUN_ID, API_URL and ANON_KEY.
+flows:
+  - '0*.yaml'
+executionOrder:
+  continueOnFailure: true

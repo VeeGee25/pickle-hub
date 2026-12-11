@@ -57,6 +57,7 @@ function AppearancePicker() {
             accessibilityRole="radio"
             accessibilityState={{ checked: preference === o.value }}
             onPress={() => setPreference(o.value)}
+            hitSlop={{ top: 4, bottom: 4 }}
             className={cn('h-9 flex-1 items-center justify-center rounded-md', preference === o.value && 'bg-surface')}
           >
             <Text variant="label" tone={preference === o.value ? 'default' : 'muted'}>

@@ -10,3 +10,16 @@ export function publicUrl(bucket: PublicBucket, path: string | null | undefined)
 
 export const listingImageUrl = (path: string | null | undefined) => publicUrl('listing-images', path);
 export const avatarUrl = (path: string | null | undefined) => publicUrl('avatars', path);
+
+/**
+ * Where a listing photo's thumbnail lives: `<seller>/<listing>/<file>.jpg` →
+ * `<seller>/<listing>/thumbs/<file>.jpg`. Thumbnails are uploaded with the photo
+ * (480px on the short edge) and used for cards and small covers.
+ */
+export function listingThumbPath(path: string): string {
+  const slash = path.lastIndexOf('/');
+  return `${path.slice(0, slash)}/thumbs/${path.slice(slash + 1)}`;
+}
+
+export const listingThumbUrl = (path: string | null | undefined) =>
+  path ? publicUrl('listing-images', listingThumbPath(path)) : null;

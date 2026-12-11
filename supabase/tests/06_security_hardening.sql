@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 create function pg_temp.as_anon() returns void language sql as $$
   select set_config('role', 'anon', true), set_config('request.jwt.claims', '{"role":"anon"}', true);
@@ -35,6 +35,10 @@ select 'listing-images', :seller_id || '/' || listing || '/orphan-old.jpg', :sel
 union all
 select 'listing-images', :seller_id || '/' || listing || '/orphan-new.jpg', :seller_id, now() - interval '1 hour' from fx
 union all
+select 'listing-images', :seller_id || '/' || listing || '/thumbs/kept.jpg', :seller_id, now() - interval '3 days' from fx
+union all
+select 'listing-images', :seller_id || '/' || listing || '/thumbs/orphan-old.jpg', :seller_id, now() - interval '3 days' from fx
+union all
 select 'avatars', :buyer_id || '/old-avatar.jpg', :buyer_id, now() - interval '3 days'
 union all
 select 'message-images', 'some-conversation/' || :buyer_id || '/unsent.jpg', :buyer_id, now() - interval '3 days';
@@ -52,9 +56,14 @@ select ok(exists (select 1 from cron.job where jobname = 'cleanup-orphaned-stora
 -- Orphan detection
 -- ---------------------------------------------------------------------------
 select set_eq(
-  $$ select f from public.orphaned_storage_files('listing-images') f where f like '%/kept.jpg' or f like '%/orphan-%' $$,
+  $$ select f from public.orphaned_storage_files('listing-images') f where f not like '%/thumbs/%' and (f like '%/kept.jpg' or f like '%/orphan-%') $$,
   $$ select seller || '/' || listing || '/orphan-old.jpg' from fx $$,
   'only old, unreferenced listing photos are orphans (referenced and recent files are kept)'
+);
+select set_eq(
+  $$ select f from public.orphaned_storage_files('listing-images') f where f like '%/thumbs/%' $$,
+  $$ select seller || '/' || listing || '/thumbs/orphan-old.jpg' from fx $$,
+  'a thumbnail is kept while its photo is in use, and removed with it'
 );
 select ok(
   (:buyer_id || '/old-avatar.jpg') in (select * from public.orphaned_storage_files('avatars')),
@@ -92,7 +101,7 @@ select throws_ok($$ select public.dispatch_storage_cleanup() $$, '42501', null, 
 select pg_temp.as_user(:seller_id);
 select is(
   (select count(*)::int from storage.objects where bucket_id = 'listing-images' and name like :seller_id || '/%'),
-  3, 'sellers can see their own listing photo files'
+  5, 'sellers can see their own listing photo files'
 );
 
 -- ---------------------------------------------------------------------------

@@ -18,6 +18,7 @@ export type ColorName =
   | 'text'
   | 'text-muted'
   | 'border'
+  | 'border-strong'
   | 'primary'
   | 'primary-foreground'
   | 'accent'
@@ -36,14 +37,15 @@ export const palettes: { light: Palette; dark: Palette } = {
     'surface-muted': '#EEF1EA',
     text: brand.charcoal,
     'text-muted': '#56615A', // 5.9:1 on background
-    border: '#DDE2D8',
+    border: '#DDE2D8', // decorative only (cards, dividers)
+    'border-strong': '#818A82', // outlines that identify a control: 3.1:1+ on every background (WCAG 1.4.11)
     primary: brand.forest,
     'primary-foreground': '#FFFFFF',
     accent: brand.lime,
     'accent-foreground': brand.forest,
     danger: '#B42318',
     success: '#1D7146',
-    warning: '#A15C07',
+    warning: '#8A4F06', // 4.9:1+ as badge text on its 15% tint
     info: '#1F5FA8',
   },
   // Layered dark forest greens (no pure black); lime is reserved for actions, prices and icons.
@@ -53,7 +55,8 @@ export const palettes: { light: Palette; dark: Palette } = {
     'surface-muted': '#183428',
     text: '#F5F7F5',
     'text-muted': '#A3B5AA', // 8.4:1 on background, 7.4:1 on surface
-    border: '#22402F',
+    border: '#22402F', // decorative only (cards, dividers)
+    'border-strong': '#667E70', // outlines that identify a control: 3.0:1+ on every background
     primary: '#B9F43B', // lime on dark keeps CTA contrast high
     'primary-foreground': brand.forest,
     accent: '#B9F43B',

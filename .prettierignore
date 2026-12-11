@@ -6,3 +6,6 @@ packages/shared/src/database.types.ts
 supabase/
 apps/admin/next-env.d.ts
 apps/mobile/expo-env.d.ts
+
+# Maestro E2E run output
+apps/mobile/.maestro/output

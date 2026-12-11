@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { formatPHP, formatRelativeTime, isOpenTransaction, TRANSACTION_STATUS_LABELS } from '@picklehub/shared';
@@ -15,7 +15,7 @@ const tone = {
   disputed: 'danger',
 } as const;
 
-function DealRow({ t, myId }: { t: TransactionDetail; myId: string }) {
+const DealRow = memo(function DealRow({ t, myId }: { t: TransactionDetail; myId: string }) {
   const buying = t.buyer_id === myId;
   const other = buying ? t.seller : t.buyer;
   const needsMe =
@@ -42,7 +42,7 @@ function DealRow({ t, myId }: { t: TransactionDetail; myId: string }) {
       </Text>
     </Pressable>
   );
-}
+});
 
 export default function TransactionsScreen() {
   const { userId } = useAuth();

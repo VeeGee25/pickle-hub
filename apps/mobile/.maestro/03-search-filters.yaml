@@ -1,0 +1,55 @@
+# Search via a suggestion, narrow with a filter, then clear filters.
+# Uses the DEV seed listings (supabase/seed.sql).
+#
+# Maestro types with key events, which take Android out of touch mode. Out of
+# touch mode Android hands focus back to the search field after a submit or when
+# the filter sheet closes, and the suggestion list then covers the results. Real
+# users (on-screen keyboard, taps) stay in touch mode and don't see this, so the
+# flow taps a suggestion instead of pressing Enter and doesn't type inside the
+# filter sheet. Price filtering is covered by supabase/tests (search_listings).
+appId: host.exp.exponent
+name: Search and filter listings
+tags: [guest, search]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Explore
+- tapOn: 'Search listings'
+- inputText: 'paddle'
+- extendedWaitUntil:
+    visible: 'category'
+    timeout: 10000
+- tapOn:
+    text: 'Paddles'
+    leftOf: 'category'
+- extendedWaitUntil:
+    visible: 'DEV · Selkirk Vanguard.*'
+    timeout: 15000
+- assertVisible: 'DEV · JOOLA Perseus.*'
+- assertNotVisible: 'DEV · HEAD tournament.*'
+
+# Condition "Fair" leaves only the Gearbox paddle.
+- tapOn: 'Filters.*'
+- extendedWaitUntil:
+    visible: 'Show results'
+    timeout: 10000
+- scrollUntilVisible:
+    element: 'Fair'
+    direction: DOWN
+- tapOn: 'Fair'
+- tapOn: 'Show results'
+- extendedWaitUntil:
+    notVisible: 'DEV · Selkirk Vanguard.*'
+    timeout: 15000
+- assertVisible: 'DEV · Gearbox.*'
+- assertVisible: 'Filters, 2 active'
+- takeScreenshot: screenshots/03-filtered-results
+
+# Clearing removes the category and condition: other categories come back.
+- tapOn: 'Clear all'
+- extendedWaitUntil:
+    visible: 'DEV · .*'
+    timeout: 15000
+- assertVisible: 'Filters'

@@ -1,6 +1,5 @@
 import { memo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { formatRelativeTime } from '@picklehub/shared';
 import { Avatar, EmptyState, ErrorState, Icon, Screen, Skeleton, Text, renderBouncyScroll } from '@/components/ui';
@@ -8,12 +7,12 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useConversations } from '@/features/messaging/hooks';
 import type { ConversationSummary } from '@/features/messaging/types';
 import { cn } from '@/lib/cn';
-import { avatarUrl, listingImageUrl } from '@/lib/storage';
+import { ListingThumbnail } from '@/features/listings/components/ListingThumbnail';
+import { avatarUrl } from '@/lib/storage';
 
 const ConversationRow = memo(function ConversationRow({ item, myId }: { item: ConversationSummary; myId: string }) {
   const unread = item.unread_count > 0;
   const fromMe = item.last_message_sender_id === myId;
-  const cover = listingImageUrl(item.listing_cover_path);
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,9 +24,9 @@ const ConversationRow = memo(function ConversationRow({ item, myId }: { item: Co
     >
       <View>
         <Avatar uri={avatarUrl(item.other_avatar_path)} name={item.other_display_name} size={52} />
-        {cover ? (
-          <Image
-            source={{ uri: cover }}
+        {item.listing_cover_path ? (
+          <ListingThumbnail
+            path={item.listing_cover_path}
             style={{ width: 24, height: 24, position: 'absolute', right: -2, bottom: -2, borderRadius: 6 }}
           />
         ) : null}

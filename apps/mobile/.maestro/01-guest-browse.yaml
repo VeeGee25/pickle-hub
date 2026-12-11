@@ -1,0 +1,37 @@
+# A guest browses: home rails, a listing's details, and is sent to sign in
+# when trying to chat.
+appId: host.exp.exponent
+name: Guest browses listings
+tags: [guest]
+---
+- runFlow: subflows/open-app.yaml
+- runFlow: subflows/sign-out.yaml
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Home
+- assertVisible: 'Browse categories'
+- takeScreenshot: screenshots/01-home
+- scrollUntilVisible:
+    element: 'DEV · JOOLA Perseus 16mm'
+    direction: DOWN
+- tapOn: 'DEV · JOOLA Perseus 16mm'
+- extendedWaitUntil:
+    visible: '₱11,800'
+    timeout: 15000
+- scrollUntilVisible:
+    element: 'Description'
+    direction: DOWN
+- assertVisible: 'Like new, comes with cover.'
+- takeScreenshot: screenshots/01-listing-detail
+- scrollUntilVisible:
+    element: 'Chat with seller'
+    direction: UP
+- tapOn: 'Chat with seller'
+- extendedWaitUntil:
+    visible: 'Forgot password?|Sign in'
+    timeout: 10000
+- assertVisible: 'Email'
+- assertVisible: 'Password'
+- takeScreenshot: screenshots/01-sign-in
+- back

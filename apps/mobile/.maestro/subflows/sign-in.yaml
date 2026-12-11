@@ -1,0 +1,43 @@
+# Signs in with email and password, signing out any previous user first.
+# Params: EMAIL, PASSWORD (defaults to the seed password).
+appId: host.exp.exponent
+env:
+  PASSWORD: PickleHub123
+---
+- runFlow: sign-out.yaml
+- scrollUntilVisible:
+    element: 'Join Pickle Hub'
+    direction: UP
+- tapOn: 'Sign in or create account'
+- runFlow:
+    file: fill-field.yaml
+    env:
+      FIELD: Email
+      VALUE: ${EMAIL}
+- runFlow:
+    file: fill-field.yaml
+    env:
+      FIELD: Password
+      VALUE: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: 'Sign in'
+    index: -1
+# Signing in returns to Home (possibly scrolled); confirm on Profile that the account is active.
+- extendedWaitUntil:
+    notVisible: 'Forgot password\?'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'Inbox'
+    timeout: 20000
+- runFlow:
+    file: go-to-tab.yaml
+    env:
+      TAB: Profile
+- extendedWaitUntil:
+    visible: 'My listings'
+    timeout: 20000
+- runFlow:
+    file: go-to-tab.yaml
+    env:
+      TAB: Home

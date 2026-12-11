@@ -1,0 +1,36 @@
+# Opens the project in Expo Go (Metro on the host, forwarded with `adb reverse`)
+# and waits for the home tab. Skips onboarding, and signs out of an account
+# left halfway through profile setup by an earlier failed run.
+# Waits for app content, not a word like "Home" (the Android launcher has it
+# too), and sends the link a second time if Expo Go didn't come up.
+appId: host.exp.exponent
+---
+- stopApp
+- openLink: exp://127.0.0.1:8082
+- extendedWaitUntil:
+    visible:
+      text: 'Start browsing|Recently listed|Set up your profile'
+    timeout: 90000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Start browsing|Recently listed|Set up your profile'
+    commands:
+      - openLink: exp://127.0.0.1:8082
+      - extendedWaitUntil:
+          visible:
+            text: 'Start browsing|Recently listed|Set up your profile'
+          timeout: 120000
+- runFlow:
+    when:
+      visible: 'Start browsing'
+    commands:
+      - tapOn: 'Start browsing'
+- runFlow:
+    when:
+      visible: 'Set up your profile'
+    commands:
+      - tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Recently listed'
+    timeout: 60000

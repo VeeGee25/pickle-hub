@@ -162,7 +162,11 @@ function FilterSheetBody({ value, onApply, onClose }: Omit<FilterSheetProps, 'vi
             onChange={(locationId) => setDraft((d) => ({ ...d, locationId }))}
           />
           {draft.locationId ? (
-            <Pressable accessibilityRole="button" onPress={() => setDraft((d) => ({ ...d, locationId: undefined }))}>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={() => setDraft((d) => ({ ...d, locationId: undefined }))}
+            >
               <Text variant="caption" tone="primary">
                 Any location
               </Text>

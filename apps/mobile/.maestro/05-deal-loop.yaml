@@ -1,0 +1,153 @@
+# The full marketplace loop on the listing from 04-create-listing:
+#   buyer messages the seller and makes an offer,
+#   seller accepts and confirms the handover,
+#   buyer confirms (deal completes) and reviews the seller.
+# Needs RUN_ID to match the 04 run (`pnpm e2e` passes the same value to both).
+appId: host.exp.exponent
+name: Offer, deal and review loop
+tags: [buyer, seller]
+---
+# --- Buyer: find the listing, message, offer -------------------------------
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: buyer@picklehub.test
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Explore
+- tapOn: 'Search listings'
+- inputText: 'E2E paddle ${RUN_ID}'
+# The typed text matches too; the suggestion is the row below the Filters button.
+- extendedWaitUntil:
+    visible:
+      text: 'E2E paddle ${RUN_ID}'
+      below: 'Filters'
+    timeout: 15000
+- tapOn:
+    text: 'E2E paddle ${RUN_ID}'
+    below: 'Filters'
+- extendedWaitUntil:
+    visible: '₱4,500'
+    timeout: 15000
+- tapOn:
+    text: 'E2E paddle ${RUN_ID}.*'
+    below: 'Filters'
+- extendedWaitUntil:
+    visible: 'Chat with seller'
+    timeout: 15000
+- tapOn: 'Chat with seller'
+- extendedWaitUntil:
+    visible: 'Send message'
+    timeout: 15000
+- tapOn: 'Message'
+- inputText: 'Hi! Is this paddle still available?'
+- tapOn: 'Send message'
+- extendedWaitUntil:
+    visible: 'Hi! Is this paddle still available?'
+    timeout: 15000
+- hideKeyboard
+- tapOn: 'Make an offer'
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Your offer \(₱\)
+      VALUE: '4000'
+- tapOn: 'Send offer'
+- extendedWaitUntil:
+    visible: 'Offer of ₱4,000.*'
+    timeout: 15000
+- takeScreenshot: screenshots/05-offer-sent
+
+# --- Seller: accept the offer, confirm the handover -------------------------
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: seller@picklehub.test
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Inbox
+- extendedWaitUntil:
+    visible: 'Chat with Dev Buyer about E2E paddle ${RUN_ID}.*'
+    timeout: 15000
+- tapOn: 'Chat with Dev Buyer about E2E paddle ${RUN_ID}.*'
+- extendedWaitUntil:
+    visible: 'Hi! Is this paddle still available?'
+    timeout: 15000
+- tapOn: 'Accept'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'The item will be reserved.*'
+      BUTTON: Accept
+- extendedWaitUntil:
+    visible: 'Progress'
+    timeout: 15000
+- takeScreenshot: screenshots/05-deal-accepted
+- scrollUntilVisible:
+    element: 'Confirm the deal is done'
+    direction: DOWN
+- tapOn: 'Confirm the deal is done'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'Only confirm after.*'
+      BUTTON: Confirm
+- extendedWaitUntil:
+    visible: 'Waiting for Dev Buyer to confirm.*'
+    timeout: 15000
+
+# --- Buyer: confirm, then review the seller --------------------------------
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: buyer@picklehub.test
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Profile
+- tapOn: 'My deals'
+- extendedWaitUntil:
+    visible: 'E2E paddle ${RUN_ID}'
+    timeout: 15000
+- tapOn: 'E2E paddle ${RUN_ID}'
+- scrollUntilVisible:
+    element: 'Confirm the deal is done'
+    direction: DOWN
+- tapOn: 'Confirm the deal is done'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'Only confirm after.*'
+      BUTTON: Confirm
+- scrollUntilVisible:
+    element: 'Deal completed.*'
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Leave a review'
+    direction: DOWN
+- tapOn: 'Leave a review'
+- extendedWaitUntil:
+    visible: 'Review Dev Seller'
+    timeout: 10000
+- tapOn: '5 stars.*'
+- runFlow:
+    file: subflows/fill-field.yaml
+    env:
+      FIELD: Comment \(optional\)
+      VALUE: Smooth meetup, item as described.
+- hideKeyboard
+- tapOn: 'Post review'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'It now appears on their profile.'
+      BUTTON: OK
+- scrollUntilVisible:
+    element: 'Your review of Dev Seller'
+    direction: DOWN
+- assertVisible: 'Smooth meetup, item as described.'
+- takeScreenshot: screenshots/05-deal-reviewed

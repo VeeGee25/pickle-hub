@@ -26,6 +26,8 @@ jest.mock('expo-file-system', () => ({
 }));
 jest.mock('@/features/listings/api', () => ({ publishListing: (id: string) => mockPublish(id) }));
 jest.mock('@/lib/uuid', () => ({ uuidv4: () => 'file-uuid' }));
+const mockMakeThumbnail = jest.fn();
+jest.mock('../images', () => ({ makeThumbnail: (...a: unknown[]) => mockMakeThumbnail(...a) }));
 
 const CATEGORY = '11111111-1111-4111-8111-111111111111';
 const LOCATION = '22222222-2222-4222-8222-222222222222';
@@ -49,6 +51,7 @@ beforeEach(() => {
   mockUpload.mockResolvedValue({ error: null });
   mockRpc.mockResolvedValue({ data: [], error: null });
   mockPublish.mockResolvedValue(undefined);
+  mockMakeThumbnail.mockResolvedValue('file:///thumb.jpg');
 });
 
 describe('saveListing', () => {
@@ -64,6 +67,11 @@ describe('saveListing', () => {
       category_id: CATEGORY,
     });
     expect(mockUpload).toHaveBeenCalledWith('user-1/listing-1/file-uuid.jpg', expect.any(ArrayBuffer), {
+      contentType: 'image/jpeg',
+      upsert: false,
+    });
+    expect(mockMakeThumbnail).toHaveBeenCalledWith('file:///photo.jpg', 800, 600);
+    expect(mockUpload).toHaveBeenCalledWith('user-1/listing-1/thumbs/file-uuid.jpg', expect.any(ArrayBuffer), {
       contentType: 'image/jpeg',
       upsert: false,
     });
@@ -86,7 +94,7 @@ describe('saveListing', () => {
     await saveListing({ publish: true });
     expect(mockInsert).toHaveBeenCalledTimes(1); // no second listing
     expect(mockUpdate).toHaveBeenCalledTimes(1); // retry updates instead
-    expect(mockUpload).toHaveBeenCalledTimes(1); // photo not uploaded twice
+    expect(mockUpload).toHaveBeenCalledTimes(2); // photo + thumbnail, not uploaded again on retry
     expect(mockPublish).toHaveBeenCalledTimes(1);
   });
 
@@ -107,8 +115,18 @@ describe('saveListing', () => {
     fillDraft();
     mockRpc.mockResolvedValueOnce({ data: ['user-1/listing-1/old.jpg'], error: null });
     await saveListing({ publish: false });
-    expect(mockRemove).toHaveBeenCalledWith(['user-1/listing-1/old.jpg']);
+    expect(mockRemove).toHaveBeenCalledWith(['user-1/listing-1/old.jpg', 'user-1/listing-1/thumbs/old.jpg']);
     expect(mockPublish).not.toHaveBeenCalled();
+  });
+});
+
+describe('thumbnails', () => {
+  it('a failed thumbnail never fails the save (cards fall back to the full photo)', async () => {
+    fillDraft();
+    mockMakeThumbnail.mockRejectedValueOnce(new Error('manipulator failed'));
+    await expect(saveListing({ publish: true })).resolves.toBe('listing-1');
+    expect(mockUpload).toHaveBeenCalledTimes(1); // only the full photo
+    expect(mockPublish).toHaveBeenCalledWith('listing-1');
   });
 });
 

@@ -1,0 +1,11 @@
+# Picks the newest photo in Android's system photo picker.
+# `pnpm e2e` pushes a test photo to the emulator first (scripts/e2e.mjs).
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: 'Photo taken on.*'
+    timeout: 15000
+- tapOn:
+    text: 'Photo taken on.*'
+    index: 0
+- tapOn: 'Done'

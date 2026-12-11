@@ -1,0 +1,66 @@
+# A suspended account gets the "Account suspended" pop-up the moment it taps a
+# restricted action, and the action doesn't start. The seed buyer is suspended
+# through the admin function and restored afterwards, even if a step fails.
+# Env: API_URL, ANON_KEY (set by `pnpm e2e`).
+appId: host.exp.exponent
+name: Suspended account is blocked with a pop-up
+tags: [buyer, moderation]
+onFlowComplete:
+  - runScript:
+      file: scripts/set-account-status.js
+      env:
+        USER_ID: 00000000-0000-4000-8000-000000000003
+        STATUS: active
+---
+- runScript:
+    file: scripts/set-account-status.js
+    env:
+      USER_ID: 00000000-0000-4000-8000-000000000003
+      STATUS: suspended
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: buyer@picklehub.test
+
+# Sell: blocked before the listing form opens.
+- tapOn: 'Sell an item'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'Your account is suspended.*'
+      BUTTON: OK
+- assertNotVisible: 'Add photos'
+- takeScreenshot: screenshots/06-sell-blocked
+
+# Chat: blocked before a conversation is opened.
+- scrollUntilVisible:
+    element: 'DEV · JOOLA Perseus 16mm'
+    direction: DOWN
+- tapOn: 'DEV · JOOLA Perseus 16mm'
+- extendedWaitUntil:
+    visible: '₱11,800'
+    timeout: 15000
+- scrollUntilVisible:
+    element: 'Chat with seller'
+    direction: DOWN
+- tapOn: 'Chat with seller'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'Your account is suspended.*'
+      BUTTON: OK
+- assertNotVisible: 'Send message'
+
+# Profile editing is blocked too.
+- runFlow:
+    file: subflows/go-to-tab.yaml
+    env:
+      TAB: Profile
+- tapOn: 'Edit profile'
+- runFlow:
+    file: subflows/confirm-dialog.yaml
+    env:
+      MESSAGE: 'Your account is suspended.*'
+      BUTTON: OK
+- assertNotVisible: 'Display name'

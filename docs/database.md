@@ -31,6 +31,14 @@ Storage: `listing-images` bucket (public read, 5 MB limit, JPEG/PNG/WebP only). 
 
 Messaging, offer and deal RPCs: `get_or_create_conversation`, `send_message`, `mark_conversation_read`, `list_my_conversations`, `my_unread_counts`, `make_offer`, `respond_to_offer` (accept, decline, counter, withdraw; accept locks the listing, reserves it, creates the deal and cancels competing offers), `update_transaction_arrangement`, `confirm_transaction`, `cancel_transaction`, `dispute_transaction`, `mark_notifications_read`, `register_push_token`, `unregister_push_token`. `set_listing_status` refuses changes while a deal is open and cancels pending offers when a listing leaves active.
 
+## Performance (Phase 6b)
+
+- **Why some queries were slow:** under Row Level Security, Postgres only uses "leakproof" comparisons to pick an index. Comparisons on enums and numerics (`status`, `condition`, `price_php`) aren't leakproof, so a query like "active listings, newest first, 10 rows" read and sorted every visible listing.
+- **Partial indexes** matching the app's filters fix the Home rails and "Similar items": `listings_active_published_idx`, `listings_active_category_idx` and `listings_active_price_idx` (all `where status = 'active'`).
+- **Read functions apply visibility themselves.** `search_listings`, `search_suggestions`, `recommended_listings`, `list_my_conversations` and `my_unread_counts` are `SECURITY DEFINER` and filter explicitly: active listings of active sellers, or the caller's own chats. This is exactly what RLS already allowed, so they return nothing new (pinned by `07_performance.sql`), and the planner sees plain filters.
+- **Search builds its query from the filters in use** (values always passed as parameters), and looks up matching brands first, so full-text, title and brand indexes can be combined.
+- **Foreign-key indexes** were added where rows are looked up: a chat's deal, reports per target, a reviewer's reviews and offer messages.
+
 Scheduled jobs (`pg_cron`): `expire-stale-offers` every 15 minutes, `prune-old-notifications` daily, and `cleanup-orphaned-storage` daily at 19:00 UTC (3 AM Philippine time), which calls the `cleanup-storage` Edge Function to remove files nothing points at (`orphaned_storage_files`; see [security.md](security.md#added-in-phase-6a-security-review)).
 
 Realtime: `messages`, `conversations`, `offers`, `transactions` and `notifications` are in the `supabase_realtime` publication; RLS decides who receives each change.
