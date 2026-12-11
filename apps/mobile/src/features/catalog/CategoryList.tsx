@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { Icon, Sheet, Skeleton, Text } from '@/components/ui';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import { BouncyScrollView, Icon, Sheet, Skeleton, Text } from '@/components/ui';
 import { CategoryGrid } from './CategoryGrid';
 import { CategoryIcon } from './CategoryIcon';
 import type { Category } from './api';
@@ -70,7 +70,7 @@ export function CategoryList({ onSelect }: CategoryListProps) {
           </Text>
         </Pressable>
       ) : (
-        <ScrollView
+        <BouncyScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: GAP, paddingHorizontal: SIDE_PADDING }}
@@ -94,7 +94,7 @@ export function CategoryList({ onSelect }: CategoryListProps) {
                   </Text>
                 </Pressable>
               ))}
-        </ScrollView>
+        </BouncyScrollView>
       )}
 
       <Sheet visible={allOpen} title="All categories" onClose={() => setAllOpen(false)}>

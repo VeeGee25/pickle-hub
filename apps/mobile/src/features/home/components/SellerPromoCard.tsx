@@ -25,7 +25,10 @@ function fadeGradient(hex: string) {
     [0, 92],
   ];
   const parts = stops.map(
-    ([a, at]) => `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')} ${at}%`,
+    ([a, at]) =>
+      `${hex}${Math.round(a * 255)
+        .toString(16)
+        .padStart(2, '0')} ${at}%`,
   );
   return `linear-gradient(to right, ${parts.join(', ')})`;
 }
@@ -42,22 +45,14 @@ export function SellerPromoCard({ onSell }: SellerPromoCardProps) {
 
   return (
     <View className="min-h-[188px] overflow-hidden rounded-md border border-border bg-surface">
-      <View
-        className="absolute inset-0"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
+      <View className="absolute inset-0" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Image source={PROMO_IMAGE} style={{ flex: 1 }} contentFit="cover" contentPosition="right center" />
         {/* Light wash over the left so the copy stays readable while the photo shows through. */}
         <View className="absolute inset-0" style={{ backgroundImage: fadeGradient(colors.surface) }} />
       </View>
 
       <View className="w-[58%] gap-2 p-5">
-        <Text
-          variant="section"
-          accessibilityRole="header"
-          style={{ fontSize: 22, lineHeight: 27, ...halo }}
-        >
+        <Text variant="section" accessibilityRole="header" style={{ fontSize: 22, lineHeight: 27, ...halo }}>
           Give your gear a second serve
         </Text>
         {/* Full text colour (not muted): the grey loses contrast over the photo. */}

@@ -1,0 +1,85 @@
+# Checks every push and pull request: code (types, lint, formatting, unit tests, admin
+# build) and the database (migrations apply cleanly, pgTAP tests, lint, security advisor).
+# Runs only against a throwaway local Supabase stack inside the runner: no secrets, and
+# nothing touches the hosted project.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  code:
+    name: Code checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Formatting
+        run: pnpm format:check
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Admin build
+        run: pnpm --filter @picklehub/admin build
+        env:
+          # Placeholders: the build only needs the variables to exist.
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+
+  database:
+    name: Database checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start local Supabase (applies all migrations and the seed)
+        run: pnpm exec supabase start
+
+      - name: pgTAP tests
+        run: pnpm exec supabase test db
+
+      - name: Database lint
+        run: pnpm exec supabase db lint --level warning --fail-on warning
+
+      - name: Security advisor
+        run: pnpm exec supabase db advisors --type security --level warn --fail-on warn
+
+      - name: Stop Supabase
+        if: always()
+        run: pnpm exec supabase stop --no-backup

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { EmptyState, ErrorState, type IconName } from '@/components/ui';
+import { BouncyScrollView, EmptyState, ErrorState, type IconName } from '@/components/ui';
 import type { ListingCard } from '../types';
 import { ProductCard, ProductCardSkeleton } from './ProductCard';
 
@@ -66,6 +66,7 @@ export function ProductGrid({
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
+      renderScrollComponent={BouncyScrollView}
     />
   );
 }

@@ -24,6 +24,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input(
     secureToggle,
     secureTextEntry,
     containerClassName,
+    className,
     editable = true,
     onFocus,
     onBlur,
@@ -63,8 +64,10 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input(
           secureTextEntry={hidden}
           editable={editable}
           maxFontSizeMultiplier={1.6}
-          className="flex-1 py-3 font-sans text-base text-text"
           {...props}
+          // flex-1 is always kept: without it the field collapses to ~0 width
+          // in the row when it is empty and has no placeholder, so it can't be tapped.
+          className={cn('flex-1 py-3 font-sans text-base text-text', className)}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);

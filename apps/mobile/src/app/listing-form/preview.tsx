@@ -3,7 +3,7 @@ import { Alert, FlatList, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CONDITION_LABELS, DELIVERY_OPTION_LABELS, formatPHP } from '@picklehub/shared';
-import { Text } from '@/components/ui';
+import { Text, renderBouncyScroll } from '@/components/ui';
 import { useRequireActive } from '@/features/auth/useRequireActive';
 import { useCategories } from '@/features/catalog/hooks';
 import { SpecList } from '@/features/listings/components/SpecList';
@@ -79,6 +79,7 @@ export default function PreviewStep() {
     >
       <FlatList
         horizontal
+        renderScrollComponent={renderBouncyScroll}
         data={d.images}
         keyExtractor={(i) => i.key}
         showsHorizontalScrollIndicator={false}

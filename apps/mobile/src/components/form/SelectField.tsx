@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, View } from 'react-native';
-import { Icon, Input, ModalSafeArea, Text } from '@/components/ui';
+import { Icon, Input, ModalSafeArea, Text, renderBouncyScroll } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 export interface SelectOption {
@@ -84,6 +84,7 @@ export function SelectField({
             <Input leftIcon="search" placeholder="Search" value={term} onChangeText={setTerm} autoCorrect={false} />
           </View>
           <FlatList
+            renderScrollComponent={renderBouncyScroll}
             data={filtered}
             keyExtractor={(o) => o.id}
             keyboardShouldPersistTaps="handled"

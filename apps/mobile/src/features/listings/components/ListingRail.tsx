@@ -1,5 +1,5 @@
 import { FlatList, Pressable, View } from 'react-native';
-import { Icon, Text } from '@/components/ui';
+import { Icon, Text, renderBouncyScroll } from '@/components/ui';
 import type { ListingCard } from '../types';
 import { ProductCard, ProductCardSkeleton } from './ProductCard';
 
@@ -68,6 +68,7 @@ export function ListingRail({
       ) : (
         <FlatList
           horizontal
+          renderScrollComponent={renderBouncyScroll}
           data={data}
           keyExtractor={(item) => item.id}
           showsHorizontalScrollIndicator={false}

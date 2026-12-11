@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { formatPHP, formatRelativeTime, isOpenTransaction, TRANSACTION_STATUS_LABELS } from '@picklehub/shared';
-import { Badge, EmptyState, ErrorState, Screen, Skeleton, Text } from '@/components/ui';
+import { Badge, EmptyState, ErrorState, Screen, Skeleton, Text, renderBouncyScroll } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { TransactionDetail } from '@/features/transactions/api';
 import { useMyTransactions } from '@/features/transactions/hooks';
@@ -61,6 +61,7 @@ export default function TransactionsScreen() {
         <ErrorState onRetry={() => void deals.refetch()} />
       ) : (
         <FlatList
+          renderScrollComponent={renderBouncyScroll}
           data={deals.data}
           keyExtractor={(t) => t.id}
           renderItem={({ item }) => <DealRow t={item} myId={userId ?? ''} />}

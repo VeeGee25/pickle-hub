@@ -16,3 +16,4 @@ export * from './MenuSheet';
 export * from './Logo';
 export * from './PickleballIcon';
 export * from './PaddleIcon';
+export * from './BouncyScrollView';

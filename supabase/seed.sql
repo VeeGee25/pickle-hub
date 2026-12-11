@@ -84,3 +84,7 @@ join public.brands b on b.name = v.brand;
 -- -----------------------------------------------------------------------------
 select vault.create_secret('http://supabase_kong_pickle-hub:8000/functions/v1/send-push', 'push_function_url');
 select vault.create_secret('local-dev-push-secret', 'push_function_secret');
+
+-- Local storage cleanup wiring (cleanup-orphaned-storage cron job → cleanup-storage).
+select vault.create_secret('http://supabase_kong_pickle-hub:8000/functions/v1/cleanup-storage', 'cleanup_function_url');
+select vault.create_secret('local-dev-cleanup-secret', 'cleanup_function_secret');

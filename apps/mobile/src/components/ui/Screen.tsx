@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View, type ScrollViewProps } from 'react-native';
+import { KeyboardAvoidingView, Platform, View, type ScrollViewProps } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { cn } from '@/lib/cn';
+import { BouncyScrollView } from './BouncyScrollView';
 
 interface ScreenProps {
   children: ReactNode;
@@ -24,7 +25,7 @@ export function Screen({
   refreshControl,
 }: ScreenProps) {
   const content = scroll ? (
-    <ScrollView
+    <BouncyScrollView
       className="flex-1"
       contentContainerClassName={cn('px-5 pb-10', contentClassName)}
       keyboardShouldPersistTaps="handled"
@@ -32,7 +33,7 @@ export function Screen({
       refreshControl={refreshControl}
     >
       {children}
-    </ScrollView>
+    </BouncyScrollView>
   ) : (
     <View className={cn('flex-1', contentClassName)}>{children}</View>
   );

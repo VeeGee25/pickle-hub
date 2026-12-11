@@ -26,9 +26,37 @@
 - **Private chats** can be read only through a report about them, and every read writes an audit entry.
 - **Every admin action is audit-logged** with the reason, plus the before and after values. Admins can't suspend themselves or another admin.
 
+## Added in Phase 6a (security review)
+
+- **No listing of public storage.** The avatar and listing-photo buckets used to allow anyone to _list_ every file through the Storage API, including photos on unpublished drafts. Reads through the API are now limited to your own folder (needed to delete your own files). Images still load by their public URL as before.
+- **Orphaned files are cleaned up daily.** Photos uploaded but never attached (the app closed mid-save, a failed avatar replacement, an unsent chat photo) are removed after 24 hours by the `cleanup-orphaned-storage` pg_cron job, which calls the `cleanup-storage` Edge Function with a shared secret. Storage refuses deletes from SQL, so removal goes through the Storage API.
+- **`pg_net` moved** from the `public` schema to `extensions` (Supabase advisor 0014).
+- **Suspended accounts can't change listing photos** (`sync_listing_images`), consistent with every other listing edit.
+- **Reviewed with no changes needed:** RLS is on for every table, and the one view (`listing_cards`) runs as the caller; every function pins `search_path`; internal helpers can't be called from the app; no secrets in the code or Git history; `delete-account` and `send-push` don't leak internal errors and compare secrets in constant time.
+- **CI:** every push runs pgTAP, `supabase db lint` and the security advisor, so a regression fails the build.
+
+### Hosted setup for the storage cleanup
+
+Until these steps are done on the hosted project, the job runs but does nothing (it skips when the Vault entries are missing).
+
+1. Push the migration (`20261212000100_security_hardening.sql`).
+2. Deploy the function without JWT checks (it's called by the database, with a secret):
+
+   ```bash
+   pnpm exec supabase functions deploy cleanup-storage --no-verify-jwt
+   ```
+
+3. Choose a long random secret and set it on the function: `pnpm exec supabase secrets set CLEANUP_FUNCTION_SECRET=<secret>`.
+4. In the dashboard SQL editor, store the URL and the same secret in Vault:
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/cleanup-storage', 'cleanup_function_url');
+   select vault.create_secret('<secret>', 'cleanup_function_secret');
+   ```
+
 ## Verified by tests
 
-- pgTAP (`supabase/tests/*.sql`, 217 checks): anonymous access, writing another user's profile, self-assigning admin, writing ratings or status, username rules, RLS on every table, chat privacy, offer and deal rules, review eligibility, report rules, blocking, suspension, deletion, every admin function (non-admins rejected, effects, notifications, audit entries), and the function allowlist.
+- pgTAP (`supabase/tests/*.sql`, 233 checks): anonymous access, writing another user's profile, self-assigning admin, writing ratings or status, username rules, RLS on every table, chat privacy, offer and deal rules, review eligibility, report rules, blocking, suspension, deletion, every admin function (non-admins rejected, effects, notifications, audit entries), the function allowlist, storage listing rules and orphan detection.
 - `pnpm test:api`: privilege escalation through the API, chat photo privacy, internal functions not callable, and account deletion through the Edge Function.
 
 ## Before production

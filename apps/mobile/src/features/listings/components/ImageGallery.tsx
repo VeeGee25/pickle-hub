@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Image } from 'expo-image';
-import { Icon, Text } from '@/components/ui';
+import { Icon, Text, renderBouncyScroll } from '@/components/ui';
 import { listingImageUrl } from '@/lib/storage';
 import type { ListingImage } from '../types';
 
@@ -28,6 +28,7 @@ export function ImageGallery({ images, title }: { images: ListingImage[]; title:
         keyExtractor={(img) => img.id}
         horizontal
         pagingEnabled
+        renderScrollComponent={renderBouncyScroll}
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onScrollEnd}
         renderItem={({ item, index: i }) => (

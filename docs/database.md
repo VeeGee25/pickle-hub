@@ -31,7 +31,7 @@ Storage: `listing-images` bucket (public read, 5 MB limit, JPEG/PNG/WebP only). 
 
 Messaging, offer and deal RPCs: `get_or_create_conversation`, `send_message`, `mark_conversation_read`, `list_my_conversations`, `my_unread_counts`, `make_offer`, `respond_to_offer` (accept, decline, counter, withdraw; accept locks the listing, reserves it, creates the deal and cancels competing offers), `update_transaction_arrangement`, `confirm_transaction`, `cancel_transaction`, `dispute_transaction`, `mark_notifications_read`, `register_push_token`, `unregister_push_token`. `set_listing_status` refuses changes while a deal is open and cancels pending offers when a listing leaves active.
 
-Scheduled jobs (`pg_cron`): `expire-stale-offers` every 15 minutes, `prune-old-notifications` daily.
+Scheduled jobs (`pg_cron`): `expire-stale-offers` every 15 minutes, `prune-old-notifications` daily, and `cleanup-orphaned-storage` daily at 19:00 UTC (3 AM Philippine time), which calls the `cleanup-storage` Edge Function to remove files nothing points at (`orphaned_storage_files`; see [security.md](security.md#added-in-phase-6a-security-review)).
 
 Realtime: `messages`, `conversations`, `offers`, `transactions` and `notifications` are in the `supabase_realtime` publication; RLS decides who receives each change.
 

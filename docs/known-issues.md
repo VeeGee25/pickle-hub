@@ -24,8 +24,8 @@
 - **Account deletion is "anonymise + soft delete", not a hard delete.** Chats, reviews and completed deals reference the profile, and the other party needs them, so the profile row stays as "Deleted user" (no username, bio, photo or location) and the login is soft-deleted by Supabase Auth (email scrambled, password and identities removed, sessions ended). Listings are archived and their photos removed; favorites, push tokens, notifications, blocks and roles are deleted. An account with an open deal can't be deleted until the deal is completed or cancelled. Have this reviewed against your Privacy Policy and the Data Privacy Act.
 - **Old notifications** are deleted after 90 days by a daily `pg_cron` job.
 - **Search pagination** uses offsets (20 per page, capped at offset 1,000). That's fine for the expected catalogue size; switch to keyset pagination if it grows a lot.
-- **Listing photos are in a public bucket.** URLs are unguessable random UUID paths, but a photo on a draft is reachable by anyone who has its URL. Don't upload anything you wouldn't publish.
-- **Orphaned photos:** if the app is closed between uploading a photo and saving the listing, the file stays in storage. A scheduled cleanup comes in Phase 6.
+- **Listing photos are in a public bucket.** URLs are unguessable random UUID paths and the bucket can't be listed (Phase 6a), but a photo on a draft is still reachable by anyone who has its exact URL. Don't upload anything you wouldn't publish.
+- **Orphaned photos** (the app closed between uploading a photo and saving) are removed after 24 hours by a daily job (Phase 6a). On the hosted project this needs the setup steps in [security.md](security.md#hosted-setup-for-the-storage-cleanup).
 - **Dev seed listings have no photos** (cards show a placeholder). Add photos through the sell flow to test galleries.
 - **Interim screens** (admin home) are listed in [feature-checklist.md](feature-checklist.md) and are replaced in later phases.
 

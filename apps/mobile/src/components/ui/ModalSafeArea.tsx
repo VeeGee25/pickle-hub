@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ModalSafeAreaProps {
@@ -25,9 +26,13 @@ export function ModalSafeArea({ children, className }: ModalSafeAreaProps) {
       </SafeAreaView>
     );
   }
+  // A Modal is a separate native window on Android, so gestures (e.g. BouncyScrollView's pull) need
+  // their own gesture-handler root inside it.
   return (
-    <View className={className} style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      {children}
-    </View>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <View className={className} style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        {children}
+      </View>
+    </GestureHandlerRootView>
   );
 }

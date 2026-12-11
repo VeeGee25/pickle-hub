@@ -9,7 +9,16 @@
 | Admin                                              | Vitest                                                                  | `apps/admin`                          | `pnpm --filter @picklehub/admin test`  |
 | End-to-end                                         | Maestro (Android emulator)                                              | `apps/mobile/.maestro` (later phases) | —                                      |
 
-Static checks: `pnpm typecheck`, `pnpm lint`, `pnpm --filter @picklehub/mobile doctor` (expo-doctor).
+Static checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm --filter @picklehub/mobile doctor` (expo-doctor).
+
+## Continuous integration (GitHub Actions)
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push to `main` and every pull request:
+
+- **Code checks:** formatting, typecheck, lint, all unit tests and the admin production build.
+- **Database checks:** starts a throwaway local Supabase stack inside the runner (which applies every migration and the seed), then runs the pgTAP tests, `supabase db lint --fail-on warning` and the security advisor (`--fail-on warn`).
+
+It uses no secrets and never touches the hosted project. The API end-to-end script and Maestro aren't in CI yet; run them locally.
 
 ## Phase 1 results (2026-12-07)
 
@@ -55,3 +64,54 @@ Static checks: `pnpm typecheck`, `pnpm lint`, `pnpm --filter @picklehub/mobile d
 - `pnpm test:api`: 49 checks pass (the Phase 3 ones plus 24 new): both parties review the completed deal, duplicate and outsider reviews are refused, the seller's rating updates, guests read reviews with the app's select; reports (duplicate, vague "other", privacy, guests); block/unblock (status hides who blocked, no messages or offers while blocked, no direct inserts); internal functions not callable; and **account deletion through the `delete-account` Edge Function** (wrong password refused, right password deletes, the account can't sign in again, the profile is anonymised). The deletion checks need `SERVICE_ROLE_KEY` in the environment to create a throwaway user (`supabase status -o env`); without it they're skipped and the script says so.
 - **Security fix:** writing the allowlist test exposed that internal functions from Phases 2–3 were callable by any signed-in user (see [database.md](database.md#function-privileges-security-fix-in-phase-4)). Fixed and pinned by tests.
 - **Not yet performed:** an emulator or physical-device run of the Phase 4 screens (profile, edit photo, review, report, block, delete account). Use the manual checklist in [device-testing.md](device-testing.md).
+
+## Phase 6a results (2026-12-11): security review
+
+- pgTAP: 233 passed (16 new in `06_security_hardening.sql`): `pg_net` schema, the cleanup job, orphan detection per bucket (recent and referenced files kept), guests and other users can't list storage, owners can see their own folder, the cleanup functions can't be called from the app, and suspended sellers can't change listing photos.
+- `pnpm test:api`: all checks passed after the migration.
+- Storage, checked through the API against the local stack: for both public buckets, owners can upload and delete their own files and files still load by public URL; guests and other users can't list or delete them.
+- `cleanup-storage`, checked locally: a wrong secret gets 401; an old orphan is removed while a recent one is kept; the scheduled path (`dispatch_storage_cleanup` → pg_net → function) works.
+- `supabase db lint` and the security advisor: no findings.
+- Not yet done: the GitHub Actions workflow hasn't run on GitHub (it runs on the next push); nothing in 6a has been applied to the hosted project.
+
+## Rubber-band scrolling, Phase 1 (2026-12-11)
+
+`BouncyScrollView` (`apps/mobile/src/components/ui/BouncyScrollView.tsx`) gives Android an iOS-style rubber band at both ends of a list and runs pull-to-refresh from the same pull. On Android it replaces the native swipe-refresh, which would otherwise take over the pull at the top. iOS keeps its native bounce and `RefreshControl`. Phase 1 covers the `Screen` scroll wrapper (home and every other `scroll` screen), `ProductGrid` (Explore, search results, My listings and other grids), Inbox, Notifications, Offers and Transactions.
+
+- Typecheck and lint pass. Android and iOS bundles (`expo export`) compile.
+- **Not yet performed:** a device run. Gestures can't be checked without one. Manual checklist on an Android phone (Expo Go):
+  1. Home: at the top, drag down. The page follows with growing resistance and springs back on release.
+  2. Home: drag down past about 70 pt and let go. A spinner appears, the page waits below it until the refresh finishes, then springs back. A short pull (under the threshold) doesn't refresh.
+  3. Home: scroll to the bottom and keep dragging up. It stretches and springs back the same way.
+  4. Pull down, then reverse without lifting the finger. The stretch shrinks, then the list scrolls normally, without jumping.
+  5. Swipe sideways on the category row and the listing rails on Home. They still scroll horizontally and don't stretch the page.
+  6. Explore/search grid: refresh still works, infinite scroll still loads more, and dragging still hides the keyboard.
+  7. Inbox, Notifications, Offers, Transactions: pull to refresh works. A short list (or an empty state) still bounces.
+  8. Fling quickly to the top. It stops at the edge without a bounce (known gap, see below).
+  9. iOS, if available: behaviour is unchanged (native bounce and refresh spinner).
+- Known gap: on Android a fast fling into an edge stops dead rather than bouncing, because the native overscroll effect is turned off so it doesn't stack with the rubber band.
+
+## Rubber-band scrolling, Phase 2 (2026-12-11)
+
+Now also on: blocked users, a user's profile (reviews tab; the listings tab already used `ProductGrid`), the chat thread (an inverted list, so the bounce follows what's on screen), `Sheet` and every sheet built on it, the search filter sheet, `SelectField` and `LocationPicker`. `ModalSafeArea` now wraps Android modal content in a `GestureHandlerRootView`: a Modal is a separate native window there, and gestures inside it don't work without one.
+
+- Typecheck, lint and Prettier pass for the changed files. Android and iOS bundles compile.
+- **Not yet performed:** a device run. Checklist on an Android phone:
+  1. Chat: at the newest message, drag up. The thread stretches up and springs back. Scroll to the oldest loaded message and drag down: it stretches down. Older messages still load when you reach the top. Sending a message still lands at the bottom.
+  2. User profile → Reviews: bounces at both ends. Listings tab: pull to refresh still works.
+  3. Blocked users: bounces even with one or two rows.
+  4. Search → Filters: the sheet bounces. Chips and the price inputs still respond to taps, and typing in a price field still works.
+  5. A select field (e.g. a category or condition picker when listing an item) and the location picker: lists bounce, rows are still tappable, the search box still filters. In the location picker, "Use my location" still works.
+  6. Any `Sheet` (e.g. make an offer, report): content bounces and the footer buttons still work. The Android back button still closes the sheet.
+
+## Rubber-band scrolling, Phase 3 (2026-12-11)
+
+Horizontal scrollers now bounce at both ends too: the Home category row, the listing rails (Recently listed, Brand new, Pre-owned and the rest), the listing photo gallery (paged) and the photo strip on the listing preview. Onboarding keeps `bounces={false}` on purpose and still uses a plain FlatList.
+
+- Typecheck, lint and Prettier pass for the changed files. Android and iOS bundles compile.
+- **Not yet performed:** a device run. Checklist on an Android phone:
+  1. Home category row and each rail: at the first item, drag right. It stretches and springs back. The same happens at the last item when you drag left.
+  2. Dragging up or down while your finger is on a rail still scrolls the Home page, and the page's own bounce and pull-to-refresh still work there.
+  3. Tapping a category tile or a product card still opens it, also right after a stretch.
+  4. Listing details gallery: swiping still moves one photo per page and the "1 / N" counter updates. Swiping past the first or last photo stretches and snaps back to that photo. A single photo also bounces.
+  5. Listing preview (sell flow): the photo strip bounces at both ends.

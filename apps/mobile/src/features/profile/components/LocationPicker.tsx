@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, View } from 'react-native';
-import { Button, Icon, Input, ModalSafeArea, Skeleton, Text } from '@/components/ui';
+import { Button, Icon, Input, ModalSafeArea, Skeleton, Text, renderBouncyScroll } from '@/components/ui';
 import { useDetectLocation } from '@/features/location/useDetectLocation';
 import { cn } from '@/lib/cn';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -151,6 +151,7 @@ export function LocationPicker({
             </View>
           ) : (
             <FlatList
+              renderScrollComponent={renderBouncyScroll}
               data={results.data ?? []}
               keyExtractor={(item) => item.id}
               keyboardShouldPersistTaps="handled"

@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { formatRelativeTime } from '@picklehub/shared';
-import { EmptyState, ErrorState, Icon, Screen, Skeleton, Text, type IconName } from '@/components/ui';
+import {
+  EmptyState,
+  ErrorState,
+  Icon,
+  Screen,
+  Skeleton,
+  Text,
+  type IconName,
+  renderBouncyScroll,
+} from '@/components/ui';
 import type { AppNotification } from '@/features/notifications/api';
 import { useMarkNotificationsRead, useNotifications } from '@/features/notifications/hooks';
 import { cn } from '@/lib/cn';
@@ -58,6 +67,7 @@ export default function NotificationsScreen() {
           <ErrorState onRetry={() => void notifications.refetch()} />
         ) : (
           <FlatList
+            renderScrollComponent={renderBouncyScroll}
             data={notifications.data}
             keyExtractor={(n) => n.id}
             contentContainerClassName="grow py-2"

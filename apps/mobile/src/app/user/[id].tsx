@@ -13,6 +13,7 @@ import {
   Skeleton,
   Text,
   type MenuAction,
+  renderBouncyScroll,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useRequireActive } from '@/features/auth/useRequireActive';
@@ -232,6 +233,7 @@ export default function UserProfileScreen() {
           />
         ) : (
           <FlatList
+            renderScrollComponent={renderBouncyScroll}
             data={reviews.data ?? []}
             keyExtractor={(r) => r.id}
             ListHeaderComponent={header}

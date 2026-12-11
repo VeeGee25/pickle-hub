@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { CONDITION_LABELS, LISTING_CONDITIONS, type ListingCondition } from '@picklehub/shared';
 import { ChipSelect } from '@/components/form/ChipSelect';
-import { Button, Icon, Input, ModalSafeArea, Text } from '@/components/ui';
+import { BouncyScrollView, Button, Icon, Input, ModalSafeArea, Text } from '@/components/ui';
 import { useCategories } from '@/features/catalog/hooks';
 import { useBrands, useCategoryAttributes } from '@/features/listings/hooks';
 import type { SearchParams, SearchSort } from '@/features/listings/types';
@@ -89,7 +89,7 @@ function FilterSheetBody({ value, onApply, onClose }: Omit<FilterSheetProps, 'vi
         </Pressable>
       </View>
 
-      <ScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
+      <BouncyScrollView contentContainerClassName="gap-6 px-5 pb-8" keyboardShouldPersistTaps="handled">
         <ChipSelect
           label="Sort by"
           options={SORTS}
@@ -176,7 +176,7 @@ function FilterSheetBody({ value, onApply, onClose }: Omit<FilterSheetProps, 'vi
           value={draft.brandIds ?? []}
           onChange={(v) => setDraft((d) => ({ ...d, brandIds: v as string[] }))}
         />
-      </ScrollView>
+      </BouncyScrollView>
       <View className="border-t border-border px-5 pb-3 pt-3">
         <Button title="Show results" onPress={apply} disabled={!!priceError} />
       </View>

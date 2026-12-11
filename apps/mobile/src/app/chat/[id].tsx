@@ -24,6 +24,7 @@ import {
   MenuSheet,
   Text,
   type MenuAction,
+  renderBouncyScroll,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { showSuspendedAlert, useIsSuspended, useRequireActive } from '@/features/auth/useRequireActive';
@@ -372,6 +373,7 @@ export default function ChatScreen() {
           ) : null}
 
           <FlatList
+            renderScrollComponent={renderBouncyScroll}
             inverted
             data={all}
             keyExtractor={(m) => m.id}

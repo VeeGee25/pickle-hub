@@ -481,9 +481,11 @@
     // },
   },
 
-  // send-push is called by a database trigger with a shared secret, not a user JWT.
+  // send-push and cleanup-storage are called by the database (trigger / pg_cron) with a
+  // shared secret, not a user JWT.
   "functions": {
-    "send-push": { "verify_jwt": false }
+    "send-push": { "verify_jwt": false },
+    "cleanup-storage": { "verify_jwt": false }
   },
 
   "analytics": {

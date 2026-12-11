@@ -1,7 +1,7 @@
 import { Alert, FlatList, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { formatRelativeTime } from '@picklehub/shared';
-import { Avatar, Button, EmptyState, ErrorState, Screen, Skeleton, Text } from '@/components/ui';
+import { Avatar, Button, EmptyState, ErrorState, Screen, Skeleton, Text, renderBouncyScroll } from '@/components/ui';
 import { useBlockedUsers, useSetBlocked } from '@/features/moderation/hooks';
 import { toUserMessage } from '@/lib/errors';
 import { avatarUrl } from '@/lib/storage';
@@ -21,6 +21,7 @@ export default function BlockedUsersScreen() {
         <ErrorState onRetry={() => void blocked.refetch()} />
       ) : (
         <FlatList
+          renderScrollComponent={renderBouncyScroll}
           data={blocked.data}
           keyExtractor={(b) => b.blocked?.id ?? b.created_at}
           contentContainerClassName="grow py-2"

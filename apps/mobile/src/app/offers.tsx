@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { formatPHP, formatRelativeTime, OFFER_STATUS_LABELS } from '@picklehub/shared';
-import { Badge, Chip, EmptyState, ErrorState, Screen, Skeleton, Text } from '@/components/ui';
+import { Badge, Chip, EmptyState, ErrorState, Screen, Skeleton, Text, renderBouncyScroll } from '@/components/ui';
 import type { OfferWithListing } from '@/features/offers/api';
 import { useMyOffers } from '@/features/offers/hooks';
 
@@ -71,6 +71,7 @@ export default function OffersScreen() {
         <ErrorState onRetry={() => void offers.refetch()} />
       ) : (
         <FlatList
+          renderScrollComponent={renderBouncyScroll}
           data={offers.data}
           keyExtractor={(o) => o.id}
           renderItem={({ item }) => <OfferRow offer={item} side={side} />}

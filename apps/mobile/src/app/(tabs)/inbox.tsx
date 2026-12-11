@@ -3,7 +3,7 @@ import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { formatRelativeTime } from '@picklehub/shared';
-import { Avatar, EmptyState, ErrorState, Icon, Screen, Skeleton, Text } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, Icon, Screen, Skeleton, Text, renderBouncyScroll } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useConversations } from '@/features/messaging/hooks';
 import type { ConversationSummary } from '@/features/messaging/types';
@@ -121,6 +121,7 @@ export default function InboxScreen() {
         <ErrorState onRetry={() => void conversations.refetch()} />
       ) : (
         <FlatList
+          renderScrollComponent={renderBouncyScroll}
           data={conversations.data}
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => <ConversationRow item={item} myId={userId ?? ''} />}

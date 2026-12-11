@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import { BouncyScrollView } from './BouncyScrollView';
 import { Icon } from './Icon';
 import { ModalSafeArea } from './ModalSafeArea';
 import { Text } from './Text';
@@ -31,9 +32,9 @@ export function Sheet({ visible, title, onClose, children, footer }: SheetProps)
                 {title}
               </Text>
             </View>
-            <ScrollView contentContainerClassName="gap-5 px-5 pb-6" keyboardShouldPersistTaps="handled">
+            <BouncyScrollView contentContainerClassName="gap-5 px-5 pb-6" keyboardShouldPersistTaps="handled">
               {children}
-            </ScrollView>
+            </BouncyScrollView>
             {footer ? <View className="gap-3 px-5 pb-4 pt-2">{footer}</View> : null}
           </KeyboardAvoidingView>
         </ModalSafeArea>
