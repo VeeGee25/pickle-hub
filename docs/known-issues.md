@@ -7,7 +7,6 @@
 - **Hosted Supabase project:** push migrations, set the email templates to show codes, and configure SMTP. See [supabase-setup.md](supabase-setup.md).
 - **Legal review** of the draft Terms, Privacy Policy and Community Guidelines, plus NPC registration or DPO appointment and DTI e-commerce compliance.
 - **App icon and splash artwork:** the app currently uses Expo template images. Provide final brand assets.
-- **Home promo photo:** `apps/mobile/assets/images/promo-gear.jpg` (paddle, ball and bag on a court) is a stand-in, cropped at low resolution (380×378 px) from the Home design mockup. Replace it with a licensed photo of at least 1200×1200 px, keeping the gear in the right half of the frame (the left side fades into the card behind the text). Keep the same file name, or update `PROMO_IMAGE` in `SellerPromoCard.tsx`.
 
 ## Technical notes
 

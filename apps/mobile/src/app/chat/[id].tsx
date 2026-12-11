@@ -26,6 +26,7 @@ import {
   type MenuAction,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { showSuspendedAlert, useIsSuspended, useRequireActive } from '@/features/auth/useRequireActive';
 import { StatusBadge } from '@/features/listings/components/ListingBadges';
 import { MessageBubble } from '@/features/messaging/components/MessageBubble';
 import {
@@ -68,6 +69,8 @@ export default function ChatScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const setBlocked = useSetBlocked();
+  const requireActive = useRequireActive();
+  const suspended = useIsSuspended();
 
   // Mark read when the chat opens or regains focus, and when messages arrive while open.
   const focused = useRef(false);
@@ -152,7 +155,10 @@ export default function ChatScreen() {
       { text: 'Cancel', style: 'cancel' },
     ]);
 
-  const onOfferAction = (offer: Offer, action: OfferAction) => {
+  const onOfferAction = (offer: Offer, action: OfferAction) =>
+    requireActive('respond to offers', () => handleOfferAction(offer, action));
+
+  const handleOfferAction = (offer: Offer, action: OfferAction) => {
     if (!c) return;
     if (action === 'counter') {
       setOfferSheet({ kind: 'counter', offer });
@@ -412,40 +418,54 @@ export default function ChatScreen() {
                     size="sm"
                     variant="secondary"
                     fullWidth={false}
-                    onPress={() => setOfferSheet({ kind: 'make' })}
+                    onPress={() => requireActive('make offers', () => setOfferSheet({ kind: 'make' }))}
                   />
                 </View>
               ) : null}
-              <View className="flex-row items-end gap-2 border-t border-border px-3 py-2">
+              {suspended ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Send a photo"
-                  hitSlop={8}
-                  onPress={choosePhoto}
-                  className="h-11 w-11 items-center justify-center"
+                  accessibilityLabel="Messaging is off while your account is suspended"
+                  onPress={() => showSuspendedAlert('send messages')}
+                  className="flex-row items-center justify-center gap-2 border-t border-border px-4 py-3"
                 >
-                  <Icon name="image-outline" size={24} color="primary" />
+                  <Icon name="lock-closed-outline" size={18} color="text-muted" />
+                  <Text variant="caption" tone="muted">
+                    Your account is suspended, so messaging is off.
+                  </Text>
                 </Pressable>
-                <Input
-                  containerClassName="flex-1"
-                  value={text}
-                  onChangeText={setText}
-                  placeholder="Message"
-                  multiline
-                  maxLength={LIMITS.messageMax}
-                  accessibilityLabel="Message"
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Send message"
-                  disabled={!text.trim()}
-                  onPress={sendText}
-                  className="h-11 w-11 items-center justify-center rounded-full bg-primary disabled:opacity-40"
-                  style={{ opacity: text.trim() ? 1 : 0.4 }}
-                >
-                  <Icon name="send" size={20} color="primary-foreground" />
-                </Pressable>
-              </View>
+              ) : (
+                <View className="flex-row items-end gap-2 border-t border-border px-3 py-2">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Send a photo"
+                    hitSlop={8}
+                    onPress={choosePhoto}
+                    className="h-11 w-11 items-center justify-center"
+                  >
+                    <Icon name="image-outline" size={24} color="primary" />
+                  </Pressable>
+                  <Input
+                    containerClassName="flex-1"
+                    value={text}
+                    onChangeText={setText}
+                    placeholder="Message"
+                    multiline
+                    maxLength={LIMITS.messageMax}
+                    accessibilityLabel="Message"
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Send message"
+                    disabled={!text.trim()}
+                    onPress={sendText}
+                    className="h-11 w-11 items-center justify-center rounded-full bg-primary disabled:opacity-40"
+                    style={{ opacity: text.trim() ? 1 : 0.4 }}
+                  >
+                    <Icon name="send" size={20} color="primary-foreground" />
+                  </Pressable>
+                </View>
+              )}
             </>
           )}
         </KeyboardAvoidingView>

@@ -4,11 +4,31 @@ import * as Haptics from 'expo-haptics';
 import { Icon, Text } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
-// Temporary art cropped from the design reference; replace with a full-resolution photo (see docs).
+// Product shot (paddle, bag, ball, towel); subject sits right of centre, hence the right-anchored crop.
 const PROMO_IMAGE = require('../../../../assets/images/promo-gear.jpg');
 
-/** Steps of the fade from the card colour into the photo (no gradient dependency needed). */
-const FADE_STEPS = 12;
+/**
+ * Eased left-to-right fade from the card colour into the photo, as a native CSS gradient.
+ * Extra stops follow an ease-out curve so there's no visible edge where the fade ends.
+ * Colours are 6-digit hex theme tokens; the appended byte is the alpha.
+ */
+function fadeGradient(hex: string) {
+  // Held strong under the copy column (~left 55%), then eased out before the gear on the right.
+  const stops: [alpha: number, at: number][] = [
+    [0.88, 0],
+    [0.86, 30],
+    [0.78, 44],
+    [0.6, 56],
+    [0.36, 66],
+    [0.15, 76],
+    [0.04, 85],
+    [0, 92],
+  ];
+  const parts = stops.map(
+    ([a, at]) => `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')} ${at}%`,
+  );
+  return `linear-gradient(to right, ${parts.join(', ')})`;
+}
 
 interface SellerPromoCardProps {
   onSell: () => void;
@@ -17,33 +37,31 @@ interface SellerPromoCardProps {
 /** Static editorial card inviting players to list their gear. */
 export function SellerPromoCard({ onSell }: SellerPromoCardProps) {
   const { colors } = useTheme();
+  // Soft glow in the card colour that lifts the copy off any busy patch of the photo.
+  const halo = { textShadowColor: colors.surface, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 8 };
 
   return (
     <View className="min-h-[188px] overflow-hidden rounded-md border border-border bg-surface">
       <View
-        className="absolute bottom-0 right-0 top-0 w-[58%]"
+        className="absolute inset-0"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
         <Image source={PROMO_IMAGE} style={{ flex: 1 }} contentFit="cover" contentPosition="right center" />
-        {/* Light, even dimming so the photo sits behind the text instead of competing with it. */}
-        <View className="absolute inset-0 bg-background/15" />
-        {/* Fade the photo's left edge into the card so the copy stays readable where they overlap. */}
-        <View className="absolute bottom-0 left-0 top-0 w-1/2 flex-row">
-          {Array.from({ length: FADE_STEPS }, (_, i) => (
-            <View
-              key={i}
-              style={{ flex: 1, backgroundColor: colors.surface, opacity: 1 - (i + 1) / (FADE_STEPS + 1) }}
-            />
-          ))}
-        </View>
+        {/* Light wash over the left so the copy stays readable while the photo shows through. */}
+        <View className="absolute inset-0" style={{ backgroundImage: fadeGradient(colors.surface) }} />
       </View>
 
-      <View className="w-[62%] gap-2 p-5">
-        <Text variant="section" accessibilityRole="header" style={{ fontSize: 22, lineHeight: 27 }}>
+      <View className="w-[58%] gap-2 p-5">
+        <Text
+          variant="section"
+          accessibilityRole="header"
+          style={{ fontSize: 22, lineHeight: 27, ...halo }}
+        >
           Give your gear a second serve
         </Text>
-        <Text variant="label" weight="regular" tone="muted" style={{ lineHeight: 20 }}>
+        {/* Full text colour (not muted): the grey loses contrast over the photo. */}
+        <Text variant="label" weight="medium" style={{ lineHeight: 20, ...halo }}>
           Resell your pickleball gear and get it into the hands of players near you.
         </Text>
         <Pressable

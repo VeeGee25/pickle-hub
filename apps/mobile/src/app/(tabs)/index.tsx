@@ -130,13 +130,15 @@ export default function HomeScreen() {
       ) : null}
       <ListingRail
         title="Brand new"
-        data={brandNew.data} isPending={brandNew.isPending}
+        data={brandNew.data}
+        isPending={brandNew.isPending}
         onSeeAll={browseAll}
         inset={16}
       />
       <ListingRail
         title="Pre-owned"
-        data={preOwned.data} isPending={preOwned.isPending}
+        data={preOwned.data}
+        isPending={preOwned.isPending}
         onSeeAll={browseAll}
         inset={16}
       />

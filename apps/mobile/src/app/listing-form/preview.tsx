@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CONDITION_LABELS, DELIVERY_OPTION_LABELS, formatPHP } from '@picklehub/shared';
 import { Text } from '@/components/ui';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { useCategories } from '@/features/catalog/hooks';
 import { SpecList } from '@/features/listings/components/SpecList';
 import { useBrands, useCategoryAttributes, useInvalidateListings } from '@/features/listings/hooks';
@@ -22,6 +23,7 @@ export default function PreviewStep() {
   const location = useLocation(d.locationId);
   const invalidate = useInvalidateListings();
   const [saving, setSaving] = useState<'publish' | 'save' | null>(null);
+  const requireActive = useRequireActive();
 
   const category = categories.data?.find((c) => c.id === d.categoryId);
   const brandName = d.brandId ? brands.data?.find((b) => b.id === d.brandId)?.name : d.brandOther || null;
@@ -62,12 +64,16 @@ export default function PreviewStep() {
       title="Preview"
       subtitle="This is how buyers will see your listing."
       nextLabel={primary.label}
-      onNext={() => void submit(primary.publish, 'publish')}
+      onNext={() => requireActive('sell items', () => void submit(primary.publish, 'publish'))}
       loading={saving === 'publish'}
       nextDisabled={saving !== null}
       secondary={
         secondary
-          ? { label: secondary, onPress: () => void submit(false, 'save'), loading: saving === 'save' }
+          ? {
+              label: secondary,
+              onPress: () => requireActive('sell items', () => void submit(false, 'save')),
+              loading: saving === 'save',
+            }
           : undefined
       }
     >

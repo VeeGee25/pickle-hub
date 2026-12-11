@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { signOut } from '@/features/auth/api';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { formatLocation } from '@/features/profile/components/LocationPicker';
 import { SuspendedNotice } from '@/features/profile/components/SuspendedNotice';
 import { useLocation, useMyProfile } from '@/features/profile/hooks';
@@ -29,11 +30,11 @@ const APPEARANCE_OPTIONS: { value: AppearancePreference; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
-function MenuRow({ icon, label, href }: { icon: IconName; label: string; href: Href }) {
+function MenuRow({ icon, label, href, onPress }: { icon: IconName; label: string; href: Href; onPress?: () => void }) {
   return (
     <Pressable
       accessibilityRole="link"
-      onPress={() => router.push(href)}
+      onPress={onPress ?? (() => router.push(href))}
       className="flex-row items-center gap-3 py-3.5 active:opacity-70"
     >
       <Icon name={icon} size={20} color="text-muted" />
@@ -117,6 +118,7 @@ function ProfileHeader() {
 
 export default function ProfileScreen() {
   const { session } = useAuth();
+  const requireActive = useRequireActive();
 
   const confirmSignOut = () => {
     Alert.alert('Sign out?', 'You can sign back in anytime.', [
@@ -149,7 +151,12 @@ export default function ProfileScreen() {
 
       {session ? (
         <Card className="py-1">
-          <MenuRow icon="create-outline" label="Edit profile" href="/edit-profile" />
+          <MenuRow
+            icon="create-outline"
+            label="Edit profile"
+            href="/edit-profile"
+            onPress={() => requireActive('edit your profile', () => router.push('/edit-profile'))}
+          />
           <MenuRow icon="pricetags-outline" label="My listings" href="/my-listings" />
           <MenuRow icon="receipt-outline" label="My deals" href="/transactions" />
           <MenuRow icon="cash-outline" label="My offers" href="/offers" />

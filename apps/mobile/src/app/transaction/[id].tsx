@@ -12,6 +12,7 @@ import {
 } from '@picklehub/shared';
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Icon, Screen, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { DealReview } from '@/features/reviews/components/DealReview';
 import { ArrangementSheet, ReasonSheet } from '@/features/transactions/components/DealSheets';
 import {
@@ -67,6 +68,8 @@ export default function TransactionScreen() {
   const cancel = useCancelTransaction();
   const dispute = useDisputeTransaction();
   const [sheet, setSheet] = useState<null | 'arrange' | 'cancel' | 'dispute'>(null);
+  const requireActive = useRequireActive();
+  const openSheet = (next: 'arrange' | 'cancel' | 'dispute') => requireActive('update deals', () => setSheet(next));
 
   if (tx.isPending) {
     return (
@@ -97,18 +100,20 @@ export default function TransactionScreen() {
   const busy = arrange.isPending || confirm.isPending || cancel.isPending || dispute.isPending;
 
   const onConfirm = () =>
-    Alert.alert(
-      'Confirm the deal is done?',
-      role === 'buyer'
-        ? 'Only confirm after you received and checked the item. The deal completes when both of you confirm.'
-        : 'Only confirm after the buyer has the item and you received payment. The deal completes when both of you confirm.',
-      [
-        { text: 'Not yet', style: 'cancel' },
-        {
-          text: 'Confirm',
-          onPress: () => confirm.mutate(ref, { onError: (e) => Alert.alert('Could not confirm', toUserMessage(e)) }),
-        },
-      ],
+    requireActive('update deals', () =>
+      Alert.alert(
+        'Confirm the deal is done?',
+        role === 'buyer'
+          ? 'Only confirm after you received and checked the item. The deal completes when both of you confirm.'
+          : 'Only confirm after the buyer has the item and you received payment. The deal completes when both of you confirm.',
+        [
+          { text: 'Not yet', style: 'cancel' },
+          {
+            text: 'Confirm',
+            onPress: () => confirm.mutate(ref, { onError: (e) => Alert.alert('Could not confirm', toUserMessage(e)) }),
+          },
+        ],
+      ),
     );
 
   return (
@@ -226,7 +231,7 @@ export default function TransactionScreen() {
             variant="secondary"
             icon="location-outline"
             disabled={busy}
-            onPress={() => setSheet('arrange')}
+            onPress={() => openSheet('arrange')}
           />
           <View className="flex-row gap-2">
             <Button
@@ -234,14 +239,14 @@ export default function TransactionScreen() {
               variant="ghost"
               className="flex-1"
               disabled={busy}
-              onPress={() => setSheet('cancel')}
+              onPress={() => openSheet('cancel')}
             />
             <Button
               title="Report a problem"
               variant="ghost"
               className="flex-1"
               disabled={busy}
-              onPress={() => setSheet('dispute')}
+              onPress={() => openSheet('dispute')}
             />
           </View>
         </View>

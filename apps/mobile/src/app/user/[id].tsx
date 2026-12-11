@@ -15,6 +15,7 @@ import {
   type MenuAction,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { useRequireAuth } from '@/features/auth/useRequireAuth';
 import { ProductGrid } from '@/features/listings/components/ProductGrid';
 import { ReportSheet } from '@/features/moderation/components/ReportSheet';
@@ -48,6 +49,7 @@ function ProfileHeader({
   const joined = new Date(profile.created_at).toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
   const place = profile.location ? [profile.location.name, profile.location.province].filter(Boolean).join(', ') : null;
   const unavailable = profile.status !== 'active';
+  const requireActive = useRequireActive();
 
   return (
     <View className="gap-4 px-4 pb-4 pt-2">
@@ -89,7 +91,7 @@ function ProfileHeader({
           title="Edit profile"
           icon="create-outline"
           variant="secondary"
-          onPress={() => router.push('/edit-profile')}
+          onPress={() => requireActive('edit your profile', () => router.push('/edit-profile'))}
         />
       ) : null}
 

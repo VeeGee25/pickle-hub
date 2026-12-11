@@ -10,7 +10,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useRequireAuth } from '@/features/auth/useRequireAuth';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { supabase } from '@/lib/supabase';
 import { uuidv4 } from '@/lib/uuid';
 import {
@@ -161,12 +161,12 @@ export function useSignedImages(paths: string[]) {
   });
 }
 
-/** "Chat with seller": signs in if needed, opens or creates the thread, then navigates to it. */
+/** "Chat with seller": signs in if needed (suspended accounts are stopped), opens or creates the thread, then navigates to it. */
 export function useOpenChat() {
-  const requireAuth = useRequireAuth();
+  const requireActive = useRequireActive();
   const mutation = useMutation({ mutationFn: openConversation });
   const open = (listingId: string, onError: (e: unknown) => void) =>
-    requireAuth(() =>
+    requireActive('chat', () =>
       mutation.mutate(listingId, {
         onSuccess: (id) => router.push({ pathname: '/chat/[id]', params: { id } }),
         onError,
@@ -252,9 +252,14 @@ export function useUserRealtime() {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        () => {
+        (payload) => {
           void qc.invalidateQueries({ queryKey: ['me', 'notifications'] });
           void qc.invalidateQueries({ queryKey: messagingKeys.unread });
+          // "Account suspended" / "Account restored" arrive as system notices: reload the
+          // account status so restricted buttons lock or unlock without a restart.
+          if ((payload.new as { category?: string } | null)?.category === 'system') {
+            void qc.invalidateQueries({ queryKey: ['me', 'profile'] });
+          }
         },
       )
       .subscribe((status) => {

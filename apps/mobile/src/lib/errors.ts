@@ -40,3 +40,14 @@ export function toUserMessage(error: unknown, fallback = 'Something went wrong. 
   if (error instanceof TypeError && /network/i.test(error.message)) return 'No internet connection.';
   return fallback;
 }
+
+/**
+ * True when the database refused an action for permission reasons: Row Level Security
+ * (42501), or one of our checks for suspended accounts (P0001 "…suspended…", "Your account cannot…").
+ */
+export function isPermissionError(error: unknown): boolean {
+  const pg = error as { code?: string; message?: string } | null;
+  if (!pg) return false;
+  if (pg.code === '42501') return true;
+  return pg.code === 'P0001' && /suspended|your account cannot/i.test(pg.message ?? '');
+}

@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { CONDITION_LABELS, DELIVERY_OPTION_LABELS, formatPHP, formatRelativeTime } from '@picklehub/shared';
 import { Avatar, Button, Card, EmptyState, ErrorState, Icon, Screen, Skeleton, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { useRequireAuth } from '@/features/auth/useRequireAuth';
 import { FavoriteButton } from '@/features/favorites/FavoriteButton';
 import { ImageGallery } from '@/features/listings/components/ImageGallery';
@@ -33,6 +34,7 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
   const setStatus = useSetListingStatus();
   const publish = usePublishListing();
   const deleteDraft = useDeleteDraft();
+  const requireActive = useRequireActive();
   const busy = setStatus.isPending || publish.isPending || deleteDraft.isPending;
   const pendingOffers = usePendingOfferCount(listing.id, listing.status === 'active');
 
@@ -90,7 +92,9 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
           loading={publish.isPending}
           disabled={busy}
           onPress={() =>
-            publish.mutate(listing.id, { onError: (e) => Alert.alert('Could not publish', toUserMessage(e)) })
+            requireActive('sell items', () =>
+              publish.mutate(listing.id, { onError: (e) => Alert.alert('Could not publish', toUserMessage(e)) }),
+            )
           }
         />
       ) : null}
@@ -135,7 +139,9 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
           title="Relist"
           disabled={busy}
           onPress={() =>
-            publish.mutate(listing.id, { onError: (e) => Alert.alert('Could not relist', toUserMessage(e)) })
+            requireActive('sell items', () =>
+              publish.mutate(listing.id, { onError: (e) => Alert.alert('Could not relist', toUserMessage(e)) }),
+            )
           }
         />
       ) : null}
@@ -166,7 +172,7 @@ function OwnerActions({ listing }: { listing: ListingDetail }) {
 
 function BuyerActions({ listing }: { listing: ListingDetail }) {
   const { open, isPending: opening } = useOpenChat();
-  const requireAuth = useRequireAuth();
+  const requireActive = useRequireActive();
   const makeOffer = useMakeOffer();
   const [offerOpen, setOfferOpen] = useState(false);
   const available = listing.status === 'active';
@@ -193,7 +199,7 @@ function BuyerActions({ listing }: { listing: ListingDetail }) {
             title={listing.is_negotiable ? 'Make an offer' : 'Buy at this price'}
             icon="pricetag-outline"
             className="flex-1"
-            onPress={() => requireAuth(() => setOfferOpen(true))}
+            onPress={() => requireActive('make offers', () => setOfferOpen(true))}
           />
         ) : null}
       </View>

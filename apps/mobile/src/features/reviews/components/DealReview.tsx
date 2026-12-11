@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { canReviewDeal } from '@picklehub/shared';
 import { Button, Card, Text } from '@/components/ui';
+import { useRequireActive } from '@/features/auth/useRequireActive';
 import { useMyDealReview } from '../hooks';
 import { ReviewSheet } from './ReviewSheet';
 import { Stars } from './StarRating';
@@ -18,6 +19,7 @@ interface DealReviewProps {
 export function DealReview({ transactionId, completedAt, other, otherRole }: DealReviewProps) {
   const mine = useMyDealReview(transactionId);
   const [open, setOpen] = useState(false);
+  const requireActive = useRequireActive();
   const name = other.display_name ?? 'them';
 
   if (mine.isPending) return null;
@@ -49,7 +51,11 @@ export function DealReview({ transactionId, completedAt, other, otherRole }: Dea
         <Text variant="label" tone="muted">
           Your review helps other players. You can leave it up to 30 days after the deal.
         </Text>
-        <Button title="Leave a review" icon="star-outline" onPress={() => setOpen(true)} />
+        <Button
+          title="Leave a review"
+          icon="star-outline"
+          onPress={() => requireActive('leave reviews', () => setOpen(true))}
+        />
         <Button
           title={`See ${name}'s profile`}
           variant="ghost"
