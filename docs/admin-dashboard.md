@@ -72,5 +72,4 @@ Not yet done:
 
 ## Not done yet
 
-- **Your admin row on the hosted project:** the migration is there (pushed 2026-12-11), but no hosted account is an admin until you run the SQL above.
-- **Hosting the dashboard** (for example on Vercel) isn't set up; for now it runs locally.
+- **Hosting the dashboard:** prepared for Vercel ([admin-hosting.md](admin-hosting.md)) but not deployed; for now it runs locally against the hosted project. Your admin row exists there (checked 2026-12-11).

@@ -37,7 +37,7 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - ✅ Accepting an offer reserves the listing atomically and creates the deal; competing offers are cancelled. Concurrent accepts are tested: exactly one wins.
 - ✅ Deals: handover method and details (changing them resets confirmations), confirmation by each party, completion when both confirm (listing marked sold), cancel with reason (listing returns to active), report a problem (deal put on hold), and safety tips. My deals screen.
 - ✅ Notifications: written by the server and filtered by preferences; in-app notification centre with unread badge on Home; Notification settings screen with push opt-in and per-category switches.
-- ✅ Push: `send-push` Edge Function triggered from the database through `pg_net`, token registration and cleanup. Verified up to Expo's API; **delivery to a real phone is not yet verified** (needs a development build and an Expo account). See [push-notifications.md](push-notifications.md).
+- ✅ Push: `send-push` Edge Function triggered from the database through `pg_net`, token registration and cleanup. Delivery to a real Android phone verified with the preview APK (Phase 6e). See [push-notifications.md](push-notifications.md).
 - ✅ Blocking UI and reviews were added in Phase 4. ✅ Disputes are recorded and put the deal on hold; the admin closes them in the dashboard (Phase 5).
 
 ## Phase 4: Community and safety ✅
@@ -48,7 +48,7 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 - ✅ Reporting: listings (flag button on listing details), users and conversations (⋯ menus), and reviews (on each review card). Reasons: counterfeit, prohibited item, scam, harassment, spam, inappropriate, other (needs details). One open report per target per user; 10 reports a day.
 - ✅ Block and unblock from a profile or a chat. Blocking cancels pending offers between the two users and stops chats, messages and offers both ways. The blocked person isn't told who blocked them. **Blocked users** screen with Unblock.
 - ✅ Suspension handling: suspended users see a notice on Home and Profile and get a clear message when they try to sell, chat or make offers. Deleted accounts are signed out.
-- ✅ Suspended accounts are stopped at the button (`useRequireActive`): tapping a restricted action shows an "Account suspended" pop-up, and the action never starts. Restricted actions: Sell, New listing, Edit listing, Publish or Relist, saving in the listing form, Chat with seller, Make an offer, accept/counter/decline/withdraw an offer, deal actions (confirm, handover details, cancel, report a problem), Leave a review, and Edit profile. In a chat, the message box is replaced by a locked bar. Still allowed: browsing, reading messages, favorites, reports, blocking, archiving or marking your own listings, and deleting your account. The status reloads when the "Account suspended" or "Account restored" notice arrives, or when the database rejects an action, so it updates without restarting the app. Unit-tested; not yet checked by hand in the app.
+- ✅ Suspended accounts are stopped at the button (`useRequireActive`): tapping a restricted action shows an "Account suspended" pop-up, and the action never starts. Restricted actions: Sell, New listing, Edit listing, Publish or Relist, saving in the listing form, Chat with seller, Make an offer, accept/counter/decline/withdraw an offer, deal actions (confirm, handover details, cancel, report a problem), Leave a review, and Edit profile. In a chat, the message box is replaced by a locked bar. Still allowed: browsing, reading messages, favorites, reports, blocking, archiving or marking your own listings, and deleting your account. The status reloads when the "Account suspended" or "Account restored" notice arrives, or when the database rejects an action, so it updates without restarting the app. Unit-tested, and checked in the app by the Maestro flow `06-suspension` (Sell, Chat with seller, Edit profile; Phase 6d).
 - ✅ Help screen (FAQ on buying, selling, offers, deals, safety, reporting and accounts) with links to the draft Terms, Privacy and Guidelines.
 - ✅ Account screen with **Delete account**: password plus typing DELETE. The `delete-account` Edge Function re-checks the password, refuses while deals are open, removes personal data and photos, anonymises the profile ("Deleted user") and soft-deletes the login. See [database.md](database.md#account-deletion).
 - ✅ Reports are stored and visible only to moderators; the admin reviews them in the dashboard queue (Phase 5).
@@ -58,7 +58,7 @@ Legend: ✅ done and verified · 🟡 interim screen (replaced in the noted phas
 
 - ✅ Brand: Pickle Hub logo (in-app, app icon, adaptive icon, splash, favicon).
 - ✅ Device location: optional "Use my current location" (approximate, foreground only) and a one-time prompt on Home. See [architecture.md](architecture.md).
-- 🟡 Google sign-in: built and unit-tested, hidden until you create Google OAuth clients and configure Supabase. Not yet tried with a real Google account (needs a real build). See [google-sign-in.md](google-sign-in.md).
+- ✅ Google sign-in: works on a real Android phone with the preview APK (Phase 6e). The Play Store version will need a second Android OAuth client for Google's signing key ([release-checklist.md](release-checklist.md)). See [google-sign-in.md](google-sign-in.md).
 
 ## Phase 5: Admin dashboard ✅
 
@@ -75,7 +75,17 @@ See [admin-dashboard.md](admin-dashboard.md).
 - ✅ Catalog: categories, attributes (key and type fixed after creation; delete only when unused) and brands
 - ✅ Audit log viewer with filters
 - ✅ Tests: pgTAP `05_admin.sql` (53 checks), Vitest (40), page smoke test on the local stack
-- ✅ Migration pushed to the hosted project on 2026-12-11. 🟡 The dashboard isn't hosted anywhere yet (it runs locally), and you still need to add your own admin row there (see admin-dashboard.md).
+- ✅ Migration pushed to the hosted project on 2026-12-11, and your admin row exists there. 🟡 Hosting on Vercel is prepared but not deployed yet ([admin-hosting.md](admin-hosting.md)); until then it runs locally.
 - 🟡 No one has clicked through the actions in a browser yet; the database rules behind them are tested.
 
-## Phase 6: Production preparation ⬜
+## Phase 6: Production preparation ✅
+
+Details and numbers are in [testing.md](testing.md) (Phase 6a–6e results).
+
+- ✅ 6a Security: storage hardening (buckets can't be listed, owner-only writes), `pg_net` moved to its own schema, daily orphaned-photo cleanup (`cleanup-storage`), suspended sellers can't change photos, GitHub Actions CI (formatting, typecheck, lint, unit tests, admin build, pgTAP, `db lint`, security advisor). See [security.md](security.md).
+- ✅ 6b Performance: indexes and query rewrites for Home rails, search, recommendations, inbox and badge counts (search with text 1,070 → 18 ms on 50,000 listings); listing thumbnails for cards.
+- ✅ 6c Accessibility: WCAG contrast for every colour pair, a `border-strong` token for controls, screen-reader roles and labels, headings, touch targets. See [accessibility.md](accessibility.md).
+- ✅ 6d Maestro end-to-end: 6 flows (guest browse, sign-up, search and filters, create listing, deal loop, suspension) pass on an Android emulator; a large-text pass. Fixed: sheet buttons hidden behind the keyboard on Android, clipped tab labels at large text.
+- ✅ 6e Android preview APK on EAS against the hosted project. Hosted backend fully up to date (migrations, all three Edge Functions, secrets). The user tested it on a real phone: Google and email sign-in, browse, sell, a full deal, push. All passed.
+- ✅ 6f Docs: [release-checklist.md](release-checklist.md) (steps to Google Play), [admin-hosting.md](admin-hosting.md) (Vercel), and security headers for the hosted dashboard.
+- ⬜ Not done: iOS build, TalkBack/VoiceOver on a device, Vercel deployment, store submission.

@@ -42,6 +42,8 @@ Local test accounts (seed data, local stack only, password `PickleHub123`): `adm
 | `pnpm db:test`   | pgTAP database and RLS tests (local stack must be running)                     |
 | `pnpm db:types`  | Regenerate `packages/shared/src/database.types.ts` after a migration           |
 | `pnpm admin`     | Run the admin dashboard on http://localhost:3000 (see docs/admin-dashboard.md) |
+| `pnpm test:api`  | API end-to-end checks against the local stack                                  |
+| `pnpm e2e`       | Maestro end-to-end flows on an Android emulator (see docs/testing.md)          |
 
 ## Documentation
 
@@ -51,6 +53,10 @@ Local test accounts (seed data, local stack only, password `PickleHub123`): `adm
 - [Windows development setup](docs/windows-setup.md)
 - [Android and iOS testing](docs/device-testing.md)
 - [EAS build and deployment](docs/eas-build.md)
+- [Admin dashboard](docs/admin-dashboard.md) and [hosting it on Vercel](docs/admin-hosting.md)
+- [Google sign-in](docs/google-sign-in.md) and [push notifications](docs/push-notifications.md)
+- [Accessibility](docs/accessibility.md)
+- [Release checklist (Google Play)](docs/release-checklist.md)
 - [Security](docs/security.md)
 - [Testing](docs/testing.md)
 - [Feature checklist](docs/feature-checklist.md)

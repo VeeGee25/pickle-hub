@@ -2,8 +2,9 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
 
 /**
  * Dynamic Expo config. Secrets are never read here — only public identifiers.
- * EAS_PROJECT_ID is set after `eas init` (see docs/eas-build.md).
+ * The EAS project ID is public (it identifies the project on expo.dev); EAS_PROJECT_ID overrides it.
  */
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? 'a9efc2f1-8463-481e-b849-b7e85fdd1c5d';
 // Google sign-in on iOS needs the reversed iOS client ID as a URL scheme. The plugin is only
 // added once that ID is configured (docs/google-sign-in.md); Android needs no plugin options.
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
@@ -79,6 +80,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ],
   experiments: { typedRoutes: true },
   extra: {
-    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });

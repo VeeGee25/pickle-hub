@@ -188,3 +188,39 @@ Run on an Android emulator (Android 17, 1080×2400) in Expo Go against the local
 - **Large text (Android font size 2.0):** flows 01, 03 and 06 pass. Fixed: bottom tab labels were cut off ("Explo..", "Profil..") and ran into the gesture bar; they're now capped at 1.3× so all five fit. Still cosmetic at this size: category tiles truncate ("Padd.."), and "Browse categories" touches its "View all" link. Everything stays usable.
 - Mobile: 68 tests pass (15 suites). Typecheck, lint and formatting pass.
 - Not done: iOS (Maestro needs a Mac for the simulator), TalkBack or VoiceOver, and a physical phone.
+
+## Phase 6e results (2026-12-12): Android preview build
+
+- **Build:** EAS preview APK, build `e7e113f5-19ff-45e1-a332-0165134df161` (profile `preview`, cloud keystore, versionCode 1). It runs against the hosted Supabase project. See [eas-build.md](eas-build.md).
+- **Hosted backend before the build:** both Phase 6 migrations were already applied, so the history was fixed with `supabase migration repair`, and a dry-run push reported "Remote database is up to date". `delete-account`, `cleanup-storage` and `send-push` are deployed, and their secrets and Vault entries are set.
+- **Google sign-in on Android:** Android OAuth client created with the EAS signing SHA-1 and added to the Supabase Google provider.
+- **Tested by the user on a real Android phone (2026-12-12). Everything passed:**
+  - Google sign-in
+  - Email sign-up with the code, and sign-in
+  - Browse, search, and listing details
+  - Create a listing with a photo
+  - The full deal with a second account: chat, offer, accept, confirm on both sides
+  - Push notification for a new message
+- **Not tested:** iOS (no iOS build yet); Google Play's app-signing key (needs its own Android OAuth client when the app goes on Play).
+
+## Phase 6f results (2026-12-12): final checks
+
+All run on a fresh local stack (`pnpm db:reset` before each database run).
+
+- `pnpm typecheck` and `pnpm lint`: pass in every package.
+- `pnpm test`: shared 15, admin 40, mobile 68 (15 suites). All pass.
+- `pnpm db:test`: 253 pgTAP checks pass.
+- `pnpm test:api`: all 50 checks pass, including account deletion through the `delete-account` Edge Function (with `SERVICE_ROLE_KEY` from the local stack).
+- Admin production build passes. The production server sends the new security headers, and signed-out visitors are redirected to `/login`.
+- `pnpm format:check` on Windows flags 5 files whose working copies have CRLF line endings (Git's `core.autocrlf`). Git stores them with LF, so CI is unaffected.
+
+**Gotchas found while running them:**
+
+- **The database tests need clean seed data.** After a Maestro run or manual testing, `pnpm db:test` fails with wrong counts (for example "have 7, want 6" listings). Run `pnpm db:reset` first.
+- **`pnpm test:api` refuses the hosted URL.** It reads `apps/mobile/.env`, which now points at the hosted project. Point it at the local stack instead (Git Bash):
+  ```bash
+  eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+  export API_URL ANON_KEY SERVICE_ROLE_KEY
+  pnpm test:api
+  ```
+- **Local Edge Functions stop after a Docker restart.** If the deletion checks fail with HTTP 503 ("name resolution failed"), the edge runtime container has exited. Run `docker start supabase_edge_runtime_pickle-hub`, or `pnpm exec supabase stop` and `pnpm db:start`.
